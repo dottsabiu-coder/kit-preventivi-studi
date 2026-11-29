@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Il Suo percorso di cura · Studio {{studio.nome_breve}}</title>
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/* Pagina del paziente aperta dal link WhatsApp: una colonna, da leggere sul telefono */
+:root { --ink:#18203a; --soft:#4b5470; --dim:#7c849c; --line:#e3e6ef; --paper:#f7f7fb; --card:#fff; --navy:{{colori.primario_scuro}}; --blue:{{colori.primario}}; --tint:{{colori.tinta}}; --warm:#f3ece6; --warm-fg:#6a4b39; --ok:#e7f3ec;
+  --display:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --body:"Inter", "Segoe UI", system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#e6e9f2; --soft:#b8bfd2; --dim:#8f97ad; --line:#2a3349; --paper:#0f1420; --card:#171e2d; --navy:{{colori.titoli_dark}}; --blue:{{colori.primario_dark}}; --tint:{{colori.tinta_dark}}; --warm:#2e241d; --warm-fg:#ecd3c2; --ok:#173126; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; padding-bottom: 92px; }
+.w { max-width: 640px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.top { background: linear-gradient(160deg, {{colori.primario_scuro}}, {{colori.primario}}); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 20px) 0 34px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.brand img { width: 34px; height: 34px; border-radius: 50%; background: #fff; }
+.top h1 { font-size: clamp(30px, 8vw, 40px); margin-top: 26px; color: #fff; }
+.top p { margin-top: 12px; color: #dfe6f4; }
+.kick { margin-top: 10px; font-size: 14px; color: #bccbeb; }
+nav { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px; scrollbar-width: none; }
+nav a { flex: 0 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; color: var(--ink); text-decoration: none; }
+section { padding-top: 34px; display: grid; gap: 12px; }
+.num { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--warm-fg); }
+h2 { font-size: 25px; color: var(--navy); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 10px; }
+.quote { border-left: 3px solid var(--blue); padding-left: 14px; font-style: italic; color: var(--soft); }
+.box { border-radius: 14px; padding: 14px 16px; background: var(--tint); display: grid; gap: 4px; }
+.box.good { background: var(--ok); } .box.bad { background: var(--warm); }
+.box h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.tag { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--blue); }
+ul { margin: 0; padding-left: 20px; }
+.dim { color: var(--dim); font-size: 15px; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; position: relative; padding-left: 48px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: grid; place-items: center; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n { text-align: right; white-space: nowrap; font-weight: 600; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; padding: 15px 18px; font-weight: 600; text-decoration: none; text-align: center; }
+.btn.pri { background: var(--blue); color: #fff; }
+.btn.ghost { background: var(--card); color: var(--blue); border: 1.5px solid var(--blue); }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+summary { cursor: pointer; padding: 14px 16px; font-weight: 600; }
+details p { padding: 0 16px 14px; color: var(--soft); }
+.valid { border: 1.5px solid var(--blue); }
+.imgs { display: grid; gap: 12px; }
+figure { margin: 0; display: grid; gap: 6px; }
+figure img { width: 100%; height: auto; border-radius: 12px; display: block; background: var(--tint); cursor: zoom-in; }
+figcaption { font-size: 13px; color: var(--dim); }
+.lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.92); display: none; place-items: center; padding: 12px; }
+.lb.on { display: grid; }
+.lb img { max-width: 100%; max-height: 100%; touch-action: pinch-zoom; }
+.lb button { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; font-size: 22px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 10px max(14px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); }
+.bar .w { display: flex; gap: 10px; padding: 0; }
+.bar .btn { flex: 1; padding: 13px 10px; }
+footer { padding: 34px 0 10px; font-size: 13px; color: var(--dim); display: grid; gap: 6px; }
+.state { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 24px; }
+.state h1 { font-size: 26px; color: var(--navy); margin-bottom: 8px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="app"><div class="state"><p>Sto aprendo la Sua pagina…</p></div></div>
+<script>
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const eur = v => v.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" });
+const fmt = d => new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+const L = i => String.fromCharCode(65 + i);
+const ub = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+function stato(t, p) { app.innerHTML = `<div class="state"><div><h1>${t}</h1><p class="dim">${p}</p></div></div>`; }
+function safe(u) { try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch (e) { return null; } }
+
+async function apri() {
+  const id = (location.pathname.match(/\/r\/([A-Za-z0-9_-]{12})/) || [])[1], key = location.hash.slice(1);
+  if (!id || !key) return stato("Link incompleto", "Apra il link completo che Le abbiamo inviato su WhatsApp.");
+  let r;
+  try { r = await fetch("/api/link?id=" + id); } catch (e) { return stato("Connessione assente", "Controlli la connessione e riapra il link."); }
+  if (r.status === 410) return stato("Link scaduto", "Il preventivo non è più valido. Ci contatti: Le prepariamo volentieri un nuovo riepilogo.");
+  if (!r.ok) return stato("Link non trovato", "Controlli di aver aperto il link completo che Le abbiamo inviato.");
+  try {
+    const d = await r.json();
+    const k = await crypto.subtle.importKey("raw", ub(key), "AES-GCM", false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(d.iv) }, k, ub(d.ct));
+    mostra(JSON.parse(new TextDecoder().decode(pt)));
+  } catch (e) { stato("Link non leggibile", "Il link sembra incompleto: lo apra di nuovo dal messaggio WhatsApp."); }
+}
+
+function mostra(S) {
+  const nav = [], sez = [];
+  let n = 0;
+  const add = (id, label, html) => { nav.push(`<a href="#${id}">${label}</a>`); sez.push(`<section id="${id}"><p class="num">${String(++n).padStart(2, "0")} · ${label}</p>${html}</section>`); };
+  if (S.quote || S.richiesta) add("racconto", "Cosa ci ha raccontato", `<h2>Cosa ci ha raccontato</h2><div class="card">${S.quote ? `<p class="quote">${esc(S.quote)}</p>` : ""}${S.richiesta ? `<p>${esc(S.richiesta)}</p>` : ""}</div>`);
+  const foto = (S.immagini || []).filter(f => /^data:image\/(jpeg|png|webp);base64,/.test(f.src || ""));
+  if (S.visto || foto.length) add("visto", "Cosa abbiamo visto", `<h2>Cosa abbiamo visto</h2>${S.visto ? `<div class="card"><p>${esc(S.visto)}</p></div>` : ""}
+    ${foto.length ? `<div class="imgs">${foto.map(f => `<figure><img src="${f.src}" alt="${esc(f.cap || "Immagine della visita")}" data-zoom>${f.cap ? `<figcaption>${esc(f.cap)} · tocchi per ingrandire</figcaption>` : ""}</figure>`).join("")}</div>` : ""}`);
+  if (S.buona || S.problema || S.obiettivo) add("sintesi", "In sintesi", `<h2>In sintesi</h2>
+    ${S.buona ? `<div class="box good"><h3>La buona notizia</h3><p>${esc(S.buona)}</p></div>` : ""}
+    ${S.problema ? `<div class="box bad"><h3>Il problema</h3><p>${esc(S.problema)}</p></div>` : ""}
+    ${S.obiettivo ? `<div class="box"><h3>L'obiettivo</h3><p>${esc(S.obiettivo)}</p></div>` : ""}`);
+  const op = (S.opzioni || []).filter(o => o.titolo);
+  if (op.length) add("opzioni", "Le opzioni", `<h2>Le opzioni</h2>${op.map((o, i) => `<div class="card"><span class="tag">Opzione ${L(i)}</span><h3>${esc(o.titolo)}</h3>
+    ${(o.punti || []).filter(Boolean).length ? `<ul>${o.punti.filter(Boolean).map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${o.tempi ? `<p class="dim">Tempi: ${esc(o.tempi)}</p>` : ""}</div>`).join("")}
+    ${S.nota_opzioni ? `<p class="dim">${esc(S.nota_opzioni)}</p>` : ""}`);
+  const fasi = (S.fasi || []).filter(f => f.titolo || f.testo);
+  if (fasi.length) add("percorso", "Il percorso", `<h2>Il percorso</h2>${S.percorso_intro ? `<p>${esc(S.percorso_intro)}</p>` : ""}
+    <ol class="steps">${fasi.map(f => `<li><h3>${esc(f.titolo)}</h3><p class="dim">${esc(f.testo)}</p></li>`).join("")}</ol>`);
+  const calc = safe(S.calc);
+  const voci = (S.voci || []).filter(v => v.descr || v.prezzo);
+  const dettaglio = (voci.length ? `<h3>Le prestazioni del preventivo</h3><table>${voci.map(v => `<tr><td>${esc(v.descr)}${v.opz ? ` <span class="dim">(opzione ${esc(v.opz)})</span>` : ""}${(v.qta || 1) > 1 ? ` <span class="dim">× ${v.qta}</span>` : ""}</td><td class="n">${v.prezzo ? eur(v.prezzo * (v.qta || 1)) : ""}</td></tr>`).join("")}</table>` : "")
+;
+  const prezzi = op.filter(o => o.importo > 0);
+  add("investimento", "L'investimento", `<h2>L'investimento</h2><div class="card">
+    ${prezzi.length ? `<table>${op.map((o, i) => o.importo > 0 ? `<tr><td>${L(i)} · ${esc(o.titolo)}</td><td class="n">${eur(o.importo)}</td></tr>` : "").join("")}</table>
+    <p class="dim">Pagando tutto in anticipo lo studio Le riconosce uno sconto del ${S.sconto || {{preventivo.sconto}}}%.${S.prev ? ` Dettaglio nel preventivo n. ${esc(S.prev)}.` : ""}</p>` : ""}
+    ${dettaglio}
+    <h3>Preferisce pagare a rate?</h3><p>Parta da quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento.</p>
+    ${calc ? `<a class="btn pri" href="${calc}" target="_blank" rel="noopener">€&nbsp; Calcoli la Sua rata</a>` : ""}
+    <p class="dim" style="font-size:13px">Le soluzioni rateali sono soggette all'approvazione dell'istituto; prima della firma la segreteria consegna il modulo SECCI.</p></div>`);
+  const faq = (S.faq || []).filter(f => f.domanda);
+  if (faq.length) add("domande", "Domande frequenti", `<h2>Domande frequenti</h2>${faq.map(f => `<details><summary>${esc(f.domanda)}</summary><p>${esc(f.risposta)}</p></details>`).join("")}`);
+  add("passi", "Prossimi passi", `<h2>Prossimi passi</h2><div class="card valid">
+    <p>Il preventivo è valido fino al <b>${fmt(S.scadenza)}</b>.</p>
+    <p>${esc(S.pres || "La segreteria")} La richiamerà entro il <b>${fmt(S.richiamo)}</b> per rispondere alle Sue domande.</p></div>`);
+  const tel = String(S.tel || "").replace(/[^\d+]/g, "");
+  app.innerHTML = `<header class="top"><div class="w"><div class="brand"><img src="/logo.png" alt="">{{calc.nome_esteso}}</div>
+    <p class="kick">Il Suo percorso di cura</p><h1>Gentile ${esc(S.nome)},</h1>${S.intro ? `<p>${esc(S.intro)}</p>` : ""}
+    <p class="kick">Prima visita del ${fmt(S.data)}${S.clinico ? " · " + esc(S.clinico) : ""}</p></div></header>
+    <div class="w"><nav aria-label="Sezioni">${nav.join("")}</nav>${sez.join("")}
+    <footer><p>Questa pagina è riservata a Lei e resta attiva fino al ${fmt(S.scadenza)}. La preghiamo di non inoltrarla: contiene informazioni sulla Sua salute.</p>
+    <p>{{studio.ragione_sociale}} · {{studio.indirizzo}}</p></footer></div>
+    <div class="bar"><div class="w">${tel ? `<a class="btn ghost" href="tel:${tel}">☎&nbsp; Chiami lo studio</a>` : ""}${calc ? `<a class="btn pri" href="${calc}" target="_blank" rel="noopener">€&nbsp; La Sua rata</a>` : ""}</div></div>`;
+  document.title = `Il Suo percorso di cura · Studio {{studio.nome_breve}}`;
+  const lb = document.createElement("div"); lb.className = "lb"; lb.innerHTML = `<button type="button" aria-label="Chiudi">×</button><img alt="">`;
+  document.body.append(lb); lb.addEventListener("click", () => lb.classList.remove("on"));
+  app.addEventListener("click", e => { if (e.target.dataset.zoom != null) { lb.querySelector("img").src = e.target.src; lb.classList.add("on"); } });
+}
+apri();
+</script>
+</body>
+</html>

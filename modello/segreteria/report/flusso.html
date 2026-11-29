@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Flusso prima visita {{studio.nome_breve}}</title>
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/* Flusso dopo la prima visita: una pagina A4 orizzontale, da stampare o tenere in segreteria */
+:root { --ink:#18203a; --soft:#4b5470; --dim:#7c849c; --line:#dde2ec; --navy:{{colori.primario_scuro}}; --blue:{{colori.primario}}; --tint:{{colori.tinta}}; --ok:#e7f3ec; --ok-fg:#1f5e3a; --warm:#f3ece6; --warm-fg:#6a4b39; --bad:#f7e6e3; --bad-fg:#8a3324; --desk:#e9ecf3;
+  --display:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --body:"Inter", "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(--body); font-size: 9.5pt; line-height: 1.4; }
+.desk { overflow-x: auto; padding: 18px 16px 40px; }
+.sheet { width: 297mm; height: 210mm; margin: 0 auto; background: #fff; padding: 11mm 12mm 9mm; box-shadow: 0 6px 24px rgba(24,32,58,.12); display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 5mm; overflow: hidden; }
+header { display: flex; align-items: center; gap: 10px; }
+header img { width: 11mm; }
+h1, h2, h3 { font-family: var(--display); margin: 0; color: var(--navy); }
+h1 { font-size: 17pt; }
+header p { margin-left: auto; color: var(--dim); font-size: 8.5pt; text-align: right; }
+p { margin: 0; }
+.row { display: grid; grid-template-columns: 1fr 10mm 1fr 10mm 1.15fr 10mm 1fr; align-items: stretch; }
+.arrow { display: grid; place-items: center; color: var(--blue); font-size: 16pt; font-weight: 700; }
+.node { border-radius: 3mm; padding: 3mm 4mm; background: var(--tint); display: grid; gap: 1mm; align-content: start; }
+.node.key { background: var(--navy); color: #fff; }
+.node.key h3, .node.key .who { color: #fff; }
+.who { font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--blue); }
+.node h3 { font-size: 10.5pt; }
+.branches { display: grid; grid-template-columns: 1.25fr 1.25fr .9fr; gap: 5mm; }
+.br { border: 1.5px solid var(--line); border-radius: 3mm; padding: 3.5mm 4mm; display: grid; gap: 2mm; align-content: start; }
+.br > .lab { font-family: var(--display); font-weight: 800; font-size: 11pt; padding: 1mm 3mm; border-radius: 999px; justify-self: start; }
+.yes .lab { background: var(--ok); color: var(--ok-fg); } .think .lab { background: var(--warm); color: var(--warm-fg); } .no .lab { background: var(--bad); color: var(--bad-fg); }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; }
+th, td { border: 1px solid var(--line); padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+th { background: #f6f7fb; font-weight: 600; color: var(--soft); }
+ol { margin: 0; padding-left: 4.5mm; display: grid; gap: 1mm; }
+.tl { display: grid; gap: 1.5mm; }
+.tl div { display: grid; grid-template-columns: 17mm 1fr; gap: 2mm; align-items: baseline; }
+.tl b { font-family: var(--display); color: var(--warm-fg); }
+.week { border-radius: 3mm; background: var(--tint); padding: 3mm 4mm; display: grid; grid-template-columns: auto 1fr; gap: 2mm 6mm; align-items: center; }
+.week h3 { font-size: 11pt; }
+.foot { font-size: 7.5pt; color: var(--dim); display: flex; justify-content: space-between; gap: 8mm; }
+@page { size: A4 landscape; margin: 0; }
+@media print { body { background: #fff; } .desk { padding: 0; overflow: visible; } .sheet { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="desk">
+<div class="sheet">
+  <header>
+    <img src="/logo.png" alt="">
+    <h1>Dopo la prima visita: dal preventivo alla risposta</h1>
+    <p>{{calc.nome_esteso}}<br>Gestionale {{gestionale}} · preventivo valido {{preventivo.validita}} giorni</p>
+  </header>
+
+  <div class="row">
+    <div class="node"><span class="who">Clinico</span><h3>Prima visita</h3><p>Ascolto, esame, Rx e scansione. Il clinico propone almeno due opzioni.</p></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="who">Clinico e segreteria</span><h3>Preventivo e report</h3><p>Preventivo in {{gestionale}}. Report del percorso di cura (4 pagine, prezzo per ultimo) e, se serve, pagina personale del paziente.</p></div>
+    <div class="arrow">→</div>
+    <div class="node key"><span class="who">{{persone.presenta}}</span><h3>Presentazione del preventivo</h3><p>{{persone.presenta}} presenta tutti i preventivi, a ogni importo. Consegna il report con il QR del calcolatore e fissa la data del primo richiamo.</p></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="who">{{persone.presenta}}</span><h3>Esito in {{gestionale}}</h3><p>Registra lo stato del preventivo: accettato, in valutazione o non accettato, con la data del prossimo contatto.</p></div>
+  </div>
+
+  <div class="branches">
+    <div class="br yes"><span class="lab">Accetta</span>
+      <table>
+        <tr><th>Pagamento</th><th>Fino a {{finanza.soglia_testo}}</th><th>Oltre {{finanza.soglia_testo}}</th></tr>
+        <tr><td>Tutto in anticipo</td><td colspan="2">Sconto del {{preventivo.sconto}}%</td></tr>
+        {{testi.flusso_pagamenti_html}}
+      </table>
+      <ol><li>Segreteria: modulo SECCI prima della firma, pratica con l'istituto.</li><li>Appuntamenti del piano fissati in {{gestionale}}.</li></ol>
+    </div>
+    <div class="br think"><span class="lab">Ci pensa</span>
+      <div class="tl">
+        <div><b>{{preventivo.richiamo}} giorni</b><span>{{persone.presenta}} chiama: domande, dubbi, rata. Se serve, rifà il calcolo con il paziente.</span></div>
+        <div><b>10 giorni</b><span>Messaggio con il link al calcolatore o alla pagina personale.</span></div>
+        <div><b>{{calc.ultima_chiamata}} giorni</b><span>Ultima chiamata: il preventivo scade tra 5 giorni.</span></div>
+        <div><b>{{preventivo.validita}} giorni</b><span>Preventivo scaduto: stato «non accettato» e motivo in {{gestionale}}.</span></div>
+      </div>
+    </div>
+    <div class="br no"><span class="lab">Non accetta</span>
+      <ol><li>{{persone.presenta}} chiede e registra il motivo in {{gestionale}} (costo, tempi, paura, altro studio).</li><li>Il paziente resta nei richiami di igiene e controllo.</li></ol>
+    </div>
+  </div>
+
+  <div class="week">
+    <h3>Ogni lunedì</h3>
+    <p><b>{{persone.presenta}}</b> estrae da {{gestionale}} i preventivi aperti e controlla: richiami della settimana, preventivi in scadenza, accettati e persi con il motivo. Porta i numeri alla direzione: preventivi presentati, accettati e percentuale di accettazione.</p>
+  </div>
+
+  <div class="foot"><span>Rate: landing per i pazienti {{studio.progetto_vercel}}.vercel.app · calcolatore interno della segreteria.</span><span>Tempi dei richiami e controllo del lunedì: proposta da confermare con lo studio.</span></div>
+</div>
+</div>
+</body>
+</html>

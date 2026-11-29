@@ -1,0 +1,9 @@
+{
+  "name": "{{studio.progetto_vercel}}",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
+    "@vercel/blob": "2.9.0"
+  }
+}

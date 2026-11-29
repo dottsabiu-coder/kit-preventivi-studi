@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Report percorso di cura {{studio.nome_breve}}</title>
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/* Report A4 per il paziente: appunti -> AI -> revisione sul foglio -> PDF e link per WhatsApp */
+:root { --ink:#18203a; --soft:#4b5470; --dim:#7c849c; --line:#dde2ec; --navy:{{colori.primario_scuro}}; --blue:{{colori.primario}}; --tint:{{colori.tinta}}; --warm:#f3ece6; --warm-fg:#6a4b39; --desk:#e9ecf3; --gold:#f3c969; --bad:#a23b2c;
+  --display:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --body:"Inter", "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(--body); font-size: 11pt; line-height: 1.5; }
+.tools { background: var(--navy); color: #fff; padding: 12px max(16px, env(safe-area-inset-left, 0px)) 14px; display: grid; gap: 12px; font-size: 13px; }
+.tools h2 { font-family: var(--display); font-size: 15px; margin: 0; color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.tools label { display: grid; gap: 3px; }
+.tools input, .tools textarea { font: inherit; padding: 6px 8px; border-radius: 6px; border: 0; min-width: 0; width: 170px; color: var(--ink); }
+.tools input[type=file] { width: 190px; color: #fff; padding: 0; }
+.tools textarea { width: 100%; min-height: 120px; resize: vertical; line-height: 1.45; }
+.tools button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: #fff; color: var(--navy); }
+.tools button.pri { background: var(--gold); }
+.tools button:disabled { opacity: .6; cursor: progress; }
+.panel { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; }
+.panel .grow { flex: 1 1 320px; }
+.note { opacity: .85; font-size: 12px; margin: 0; }
+.stato { font-size: 13px; margin: 0; min-height: 1.2em; }
+.stato.err { color: #ffd2c9; }
+.warn { background: #fff4d6; color: #6b4e12; border-radius: 8px; padding: 8px 12px; margin: 0; font-size: 12.5px; }
+.warn ul { margin: 4px 0 0; padding-left: 18px; }
+.out { display: grid; gap: 6px; }
+.out textarea { min-height: 150px; }
+.desk { overflow-x: auto; padding: 18px 16px 40px; }
+.page { width: 210mm; height: 297mm; margin: 0 auto 18px; background: #fff; padding: 15mm 16mm 14mm; box-shadow: 0 6px 24px rgba(24,32,58,.12); position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 5.5mm; }
+.page.troppo { outline: 3px solid var(--bad); }
+.page.troppo::after { content: "Testo troppo lungo: la fine di questa pagina non verrebbe stampata"; position: absolute; left: 0; right: 0; bottom: 0; background: var(--bad); color: #fff; font-size: 9pt; padding: 1.5mm 4mm; }
+.head { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 4mm; }
+.head img { width: 13mm; height: auto; }
+.head .st { font-family: var(--display); text-transform: uppercase; letter-spacing: .14em; font-size: 8pt; color: var(--dim); line-height: 1.3; }
+.head .st b { color: var(--blue); }
+.head .pg { margin-left: auto; font-size: 8pt; color: var(--dim); }
+h1, h2, h3 { font-family: var(--display); margin: 0; color: var(--navy); text-wrap: balance; }
+.page h1 { font-size: 26pt; line-height: 1.1; }
+.page h2 { font-size: 15pt; display: flex; gap: 8px; align-items: baseline; }
+.page h2 .n { font-size: 9pt; color: var(--warm-fg); letter-spacing: .1em; }
+.page h3 { font-size: 11pt; }
+p { margin: 0; }
+.cover { background: linear-gradient(160deg, var(--navy), var(--blue)); color: #fff; border-radius: 4mm; padding: 9mm 9mm 8mm; display: grid; gap: 3mm; }
+.cover h1 { color: #fff; }
+.cover .meta { font-size: 10pt; opacity: .9; }
+.quote { border-left: 3px solid var(--blue); padding: 1mm 0 1mm 5mm; color: var(--soft); font-style: italic; }
+.ed { outline: none; border-radius: 3px; min-height: 1.2em; }
+.ed:hover { background: #fffbe8; }
+.ed:focus { background: #fff6d6; box-shadow: 0 0 0 2px var(--gold); }
+.ed:empty::before { content: attr(data-ph); color: #b7bdcc; }
+.shots { display: grid; gap: 5mm; justify-content: center; }
+.shots.vuote { grid-template-columns: 1fr 1fr; }
+.shot { border: 1px dashed var(--line); border-radius: 3mm; height: 40mm; display: grid; place-items: center; color: var(--dim); font-size: 9pt; overflow: hidden; background: #f8f9fc; text-align: center; padding: 3mm; }
+.foto { position: relative; border-radius: 3mm; overflow: hidden; background: #f1f3f8; }
+.foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.foto .via { position: absolute; top: 2mm; right: 2mm; width: 7mm; height: 7mm; border-radius: 50%; border: 0; background: rgba(13,19,34,.7); color: #fff; font-size: 12pt; line-height: 1; cursor: pointer; }
+.qr a { color: inherit; display: grid; justify-items: center; gap: 1mm; text-decoration: none; }
+.qr .url { color: var(--blue); text-decoration: underline; font-size: 7pt; word-break: break-all; }
+.cap { font-size: 8.5pt; color: var(--dim); margin-top: 1.5mm; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.box { border-radius: 3mm; padding: 4mm; background: var(--tint); display: grid; gap: 1.5mm; align-content: start; }
+.box.good { background: #e7f3ec; } .box.bad { background: var(--warm); }
+.box h3 { font-size: 10pt; text-transform: uppercase; letter-spacing: .06em; }
+.opts { display: grid; gap: 4mm; }
+.opt { border: 1px solid var(--line); border-radius: 3mm; padding: 4mm 5mm; display: grid; gap: 1.5mm; }
+.opt .tag { font-size: 8pt; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; }
+.opt ul { margin: 0; padding-left: 5mm; }
+.kv { font-size: 9.5pt; color: var(--soft); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 3.5mm; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 3mm 4mm 3mm 14mm; border: 1px solid var(--line); border-radius: 3mm; }
+.steps li::before { content: counter(s); position: absolute; left: 4mm; top: 3mm; width: 7mm; height: 7mm; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 9pt; display: grid; place-items: center; }
+.faqs { display: grid; gap: 4mm; }
+.voci td { font-size: 9.5pt; padding: 1.2mm 2mm; }
+.voci th { padding-top: 1mm; padding-bottom: 1mm; }
+.voci select, .voci input { font: inherit; color: inherit; border: 1px solid transparent; border-radius: 2px; background: transparent; padding: 1px 2px; }
+.voci input.q { width: 12mm; text-align: right; } .voci input.p { width: 24mm; text-align: right; }
+.voci select:hover, .voci input:hover, .voci select:focus, .voci input:focus { border-color: var(--gold); background: #fffbe8; outline: none; }
+.voci .del { border: 0; background: none; color: var(--bad); font-size: 12pt; cursor: pointer; }
+.voci tfoot td { font-weight: 600; border-bottom: 0; }
+.voci-tit { font-size: 10pt; margin: 1mm 0 1.5mm; }
+.faq { border-left: 3px solid var(--blue); padding: 1mm 0 1mm 5mm; display: grid; gap: 1.5mm; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 2.5mm 2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 8.5pt; color: var(--dim); font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td input { font: inherit; width: 26mm; text-align: right; border: 1px solid transparent; border-radius: 2px; padding: 1px 3px; background: transparent; color: inherit; }
+td input:hover, td input:focus { border-color: var(--gold); outline: none; background: #fffbe8; }
+.pp { display: none; }
+.pay { display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: center; border-radius: 3mm; background: var(--tint); padding: 5mm; }
+.qr { display: grid; justify-items: center; gap: 1mm; font-size: 7.5pt; color: var(--soft); text-align: center; width: 32mm; }
+.qr svg { width: 30mm; height: 30mm; display: block; background: #fff; padding: 1.5mm; border-radius: 2mm; }
+.qrs { display: flex; gap: 4mm; }
+.valid { border: 1.5px solid var(--blue); border-radius: 3mm; padding: 4mm 5mm; display: grid; gap: 1.5mm; }
+.signs { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: auto; }
+.sign { border-top: 1px solid var(--ink); padding-top: 1.5mm; font-size: 9pt; color: var(--soft); }
+.small { font-size: 8pt; color: var(--dim); }
+.foot { margin-top: auto; font-size: 7.5pt; color: var(--dim); border-top: 1px solid var(--line); padding-top: 2mm; }
+.add { display: none; }
+@media screen { .add { display: inline-block; font: inherit; font-size: 9pt; border: 1px dashed var(--blue); color: var(--blue); background: none; border-radius: 999px; padding: 2px 10px; cursor: pointer; justify-self: start; } }
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .tools, .add { display: none !important; }
+  .desk { padding: 0; overflow: visible; }
+  .page { margin: 0; box-shadow: none; break-after: page; outline: 0; }
+  .page.troppo::after { display: none; }
+  .ed:hover, .ed:focus { background: none; box-shadow: none; }
+  .ed:empty::before { content: none; }
+  .shots.vuote, .foto .via { display: none; }
+  td input, td .eu, .voci .del { display: none; }
+  .voci select { appearance: none; border: 0; }
+  .voci input.q { display: inline; border: 0; }
+  .pp { display: inline; }
+}
+</style>
+</head>
+<body>
+<div class="tools">
+  <div class="row">
+    <label>Paziente (solo nome)<input id="f-nome"></label>
+    <label>Data visita<input id="f-data" type="date"></label>
+    <label>Clinico<input id="f-clinico"></label>
+    <label>Presenta<input id="f-pres"></label>
+    <label>N. preventivo {{gestionale}}<input id="f-prev"></label>
+    <label>Telefono segreteria<input id="f-tel" inputmode="tel"></label>
+    <label>Radiografia<input id="f-rx" type="file" accept="image/*"></label>
+    <label>Scansione o foto<input id="f-scan" type="file" accept="image/*"></label>
+  </div>
+
+  <div class="panel">
+    <h2>1 · Appunti della prima visita</h2>
+    <textarea id="appunti" placeholder="Incolli qui le note della prima visita: cosa ha raccontato il paziente, cosa avete visto, le opzioni proposte, i tempi e, se ci sono, gli importi."></textarea>
+    <div class="row">
+      <label>Codice di accesso AI<input id="f-codice" type="password" autocomplete="off"></label>
+      <button type="button" class="pri" id="b-ai">Rielabora con l'AI</button>
+      <p class="stato" id="stato-ai"></p>
+    </div>
+    <p class="note">Il testo va al servizio AI solo per scrivere il report e non viene salvato. Non inserisca cognome, codice fiscale o altri dati che identificano il paziente: basta il nome.</p>
+    <div id="note-staff"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Preventivo economico (costi e trattamenti proposti)</h2>
+    <div class="row">
+      <label>Leggi il preventivo da file (PDF di {{gestionale}} o foto)<input id="f-prev-file" type="file" accept="application/pdf,image/*"></label>
+      <button type="button" id="b-voce">Aggiungi una voce a mano</button>
+      <p class="stato" id="stato-prev"></p>
+    </div>
+    <p class="note">Il file serve solo a leggere le voci: l'AI estrae prestazioni e importi e li inserisce nel prospetto dell'investimento, dove può correggerli. Il file non viene allegato né salvato. Lo carichi prima di premere «Rielabora con l'AI», così anche le opzioni corrispondono al preventivo.</p>
+  </div>
+
+  <div class="panel">
+    <h2>2 · Revisione e stampa</h2>
+    <div class="row">
+      <p class="note grow">Tocchi un testo sul foglio per correggerlo. Se una pagina diventa rossa, il testo è troppo lungo per la stampa. Nella stampa scelga «Salva come PDF», formato A4, margini «Nessuno».</p>
+      <button type="button" id="b-nuovo">Nuovo paziente</button>
+      <button type="button" class="pri" id="b-stampa">Stampa o salva PDF</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3 · Link per il paziente (WhatsApp)</h2>
+    <div class="row">
+      <label>Cellulare del paziente (facoltativo)<input id="f-cell" inputmode="tel" placeholder="3xx xxx xxxx"></label>
+      <button type="button" class="pri" id="b-link">Crea il link</button>
+      <p class="stato" id="stato-link"></p>
+    </div>
+    <div class="out" id="out-link" hidden>
+      <textarea id="msg" aria-label="Messaggio per WhatsApp"></textarea>
+      <div class="row">
+        <button type="button" id="b-copia">Copia il messaggio</button>
+        <a id="b-wa" target="_blank" rel="noopener"><button type="button">Apri WhatsApp</button></a>
+        <p class="note grow">Il link resta attivo fino alla scadenza del preventivo. Il contenuto è cifrato: lo legge solo chi ha il link completo.</p>
+      </div>
+      <h2>Messaggio dei 10 giorni · da inviare il <span id="quando10"></span></h2>
+      <textarea id="msg10" aria-label="Messaggio dei 10 giorni"></textarea>
+      <div class="row">
+        <button type="button" id="b-copia10">Copia il messaggio</button>
+        <a id="b-wa10" target="_blank" rel="noopener"><button type="button">Apri WhatsApp</button></a>
+        <button type="button" id="b-ics">Promemoria in calendario (3, 10 e 25 giorni)</button>
+        <p class="note grow">Lo invii solo se il paziente non ha ancora deciso. Il file del calendario contiene solo il nome e il numero di preventivo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="desk" id="desk"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const CALC = location.origin;
+const SCONTO = {{preventivo.sconto}}, VALIDITA = {{preventivo.validita}}, RICHIAMO = {{preventivo.richiamo}}; // giorni
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const eur = v => v.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" });
+const fmt = d => d.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+
+// ── Modello del report (esempio con paziente inventato) ──
+const ESEMPIO = {
+  nome: "Giulia", clinico: {{persone.clinico|js}}, pres: "{{persone.presenta}}", prev: "2026/0000", tel: "",
+  intro: "Grazie per averci raccontato di Lei. Qui trova, con calma, quello che abbiamo visto insieme e le strade possibili. Il preventivo è per ultimo: prima viene la Sua salute.",
+  quote: "«Da un paio d'anni mi manca un dente in basso a sinistra. Mastico solo dall'altra parte e ultimamente mi fa male. Vorrei un dente fisso, ma ho paura dei costi e dei tempi.»",
+  richiesta: "Ci ha chiesto una soluzione stabile, che duri nel tempo e che Le permetta di tornare a mangiare senza pensarci.",
+  visto: "La radiografia mostra che manca il primo molare in basso a sinistra e che l'osso in quella zona è ancora sufficiente. La scansione conferma che il dente dietro si sta leggermente inclinando nello spazio vuoto. Le gengive sono in buona salute.",
+  buona: "L'osso c'è ancora: possiamo darLe un dente fisso senza toccare i denti sani vicini.",
+  problema: "Se lo spazio resta vuoto, i denti vicini continuano a spostarsi e la masticazione si sbilancia.",
+  obiettivo: "Tornare a masticare bene da entrambi i lati, con un risultato stabile nel tempo.",
+  opzioni: [
+    { titolo: "Impianto con corona in ceramica", punti: ["Sostituisce solo il dente mancante: i denti vicini restano intatti.", "È la soluzione più simile a un dente naturale e dura nel tempo."], tempi: "Circa 3–4 mesi, perché l'impianto deve integrarsi con l'osso.", importo: 2900 },
+    { titolo: "Ponte fisso su tre denti", punti: ["È più rapido e non richiede chirurgia.", "Richiede di limare i due denti vicini, che oggi sono sani."], tempi: "Circa 3 settimane.", importo: 2400 }
+  ],
+  nota_opzioni: "Ne parliamo insieme: la scelta è Sua, e possiamo rispondere a ogni domanda prima di decidere.",
+  percorso_intro: "Ecco come si svolge il percorso con l'opzione A. Le date precise le fissiamo insieme in segreteria.",
+  fasi: [
+    { titolo: "Igiene professionale", testo: "Prepariamo gengive sane prima dell'intervento. Circa 45 minuti." },
+    { titolo: "Inserimento dell'impianto", testo: "In anestesia locale, circa un'ora. Nei giorni successivi riceve le istruzioni e un nostro controllo." },
+    { titolo: "Guarigione", testo: "Da 8 a 12 settimane: l'impianto si integra con l'osso. Nel frattempo mangia normalmente dall'altro lato." },
+    { titolo: "Impronta digitale e corona", testo: "Una scansione, senza paste, e la corona su misura in due appuntamenti." },
+    { titolo: "Controllo", testo: "Verifichiamo masticazione e gengive, poi i controlli periodici." }
+  ],
+  faq: [
+    { domanda: "L'inserimento dell'impianto fa male?", risposta: "Si lavora in anestesia locale, quindi durante l'intervento non sente dolore. Nei giorni successivi può esserci un fastidio leggero, che si controlla con i farmaci che Le indichiamo." },
+    { domanda: "Per quanto tempo resto senza dente?", risposta: "Durante la guarigione lo spazio resta come oggi. Se serve per l'estetica valutiamo insieme una soluzione provvisoria." },
+    { domanda: "Quanto dura un impianto?", risposta: "Con una buona igiene a casa e i controlli periodici un impianto può durare molti anni. I controlli servono proprio a mantenerlo sano nel tempo." },
+    { domanda: "Come devo pulire il nuovo dente?", risposta: "Come un dente naturale: spazzolino, filo o scovolino. In studio Le mostriamo come farlo bene." },
+    { domanda: "Posso pagare a rate?", risposta: "Sì. Con il calcolatore indicato nel report può partire da quanto è sereno pagare al mese. La segreteria La accompagna nella scelta e nella pratica." }
+  ],
+  messaggio_10gg: "Gentile Giulia, sono {{persone.presenta}} dello {{calc.nome_esteso}}. Ha avuto modo di guardare il Suo percorso? So che Le sta a cuore tornare a masticare bene senza pensieri sui costi: se vuole, possiamo rivedere insieme la rata più comoda per Lei. Per qualsiasi dubbio sono qui.",
+  voci: [],
+  note_staff: []
+};
+let S = JSON.parse(JSON.stringify(ESEMPIO));
+let dataVisita = new Date();
+const immagini = { rx: null, scan: null }; // { src, ar (larghezza/altezza), cap }
+const DIDA = { rx: "Radiografia", scan: "Scansione intraorale" };
+
+function giorni(n) { const x = new Date(dataVisita); x.setDate(x.getDate() + n); return x; }
+function importoPrimo() { const o = S.opzioni.find(o => o.importo > 0); return o ? o.importo : null; }
+function calcUrl() { const i = importoPrimo(); return CALC + "/" + (i ? "?importo=" + i : ""); }
+function qrSvg(url) {
+  if (typeof qrcode !== "function") return "<p>QR non disponibile</p>";
+  const q = qrcode(0, "M"); q.addData(url); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+}
+const ed = (k, tag = "p", cls = "", ph = "") => `<${tag} class="ed ${cls}" contenteditable="true" data-k="${k}" data-ph="${esc(ph)}">${esc(get(k))}</${tag}>`;
+function get(k) { return k.split(".").reduce((o, p) => o == null ? o : o[p], S); }
+function set(k, v) { const ps = k.split("."), last = ps.pop(); const o = ps.reduce((o, p) => o[p], S); o[last] = v; }
+const head = n => `<div class="head"><img src="/logo.png" alt=""><span class="st">{{studio.tipo}}<br><b>{{studio.nome_breve}}</b></span><span class="pg">${n} / §TOT§</span></div>`;
+const L = i => String.fromCharCode(65 + i);
+
+function totaliVoci() {
+  // totale di un'opzione = sue voci + voci comuni; se nessuna voce indica un'opzione, il totale va all'opzione A
+  if (!S.voci.length) return;
+  const somma = vs => Math.round(vs.reduce((a, v) => a + (v.prezzo || 0) * (v.qta || 1), 0) * 100) / 100;
+  const specifiche = S.voci.some(v => v.opz);
+  S.opzioni.forEach((o, i) => {
+    if (specifiche ? !S.voci.some(v => v.opz === L(i)) : i > 0) return;
+    const t = somma(S.voci.filter(v => !v.opz || v.opz === L(i))); if (t > 0) o.importo = t;
+  });
+}
+const VOCI_IN_PAGINA = 8, VOCI_PAGINA = 15; // fino a 6 voci nel prospetto, oltre in pagine dedicate
+function tabVoci(da, a, conTotali) {
+  return `<table class="voci"><thead><tr><th>Prestazione</th><th>Opzione</th><th class="num">Q.tà</th><th class="num">Prezzo</th><th></th></tr></thead><tbody>
+  ${S.voci.slice(da, a).map((v, j) => { const i = da + j; return `<tr><td class="ed" contenteditable="true" data-voce="${i}" data-f="descr" data-ph="Prestazione">${esc(v.descr)}</td>
+    <td><select data-voce="${i}" data-f="opz"><option value="">Comune</option>${S.opzioni.map((o, k) => `<option${v.opz === L(k) ? " selected" : ""}>${L(k)}</option>`).join("")}</select></td>
+    <td class="num"><input class="q" inputmode="numeric" data-voce="${i}" data-f="qta" value="${v.qta ?? 1}"></td>
+    <td class="num"><input class="p" inputmode="decimal" data-voce="${i}" data-f="prezzo" value="${v.prezzo ?? ""}"><span class="eu"> €</span><span class="pp">${v.prezzo ? eur(v.prezzo) : ""}</span></td>
+    <td><button type="button" class="del" data-voce-via="${i}" aria-label="Togli la voce">×</button></td></tr>`; }).join("")}</tbody>
+  ${conTotali ? `<tfoot>${S.opzioni.map((o, k) => o.importo > 0 ? `<tr><td colspan="3">Totale opzione ${L(k)} · ${esc(o.titolo)}</td><td class="num">${eur(o.importo)}</td><td></td></tr>` : "").join("")}</tfoot>` : ""}</table>`;
+}
+function render(separate = false) { // le voci stanno nella pagina dell'investimento se c'è spazio, altrimenti in una pagina propria
+  const sc = giorni(VALIDITA), ri = giorni(RICHIAMO);
+  totaliVoci();
+  const nv = S.voci.length, inline = !separate && nv > 0 && nv <= VOCI_IN_PAGINA;
+  const pagV = nv && !inline ? Math.ceil(nv / VOCI_PAGINA) : 0;
+  const extra = [];
+  for (let p = 0; p < pagV; p++) {
+    const ultima = p === pagV - 1;
+    extra.push(`<section class="page">${head(4 + p)}
+  <h2><span class="n">06</span> Le prestazioni del preventivo${pagV > 1 ? ` · ${p + 1} di ${pagV}` : ""}</h2>
+  ${tabVoci(p * VOCI_PAGINA, (p + 1) * VOCI_PAGINA, ultima)}
+  ${ultima ? `<button type="button" class="add" data-azione="voce">+ Aggiungi una voce</button><p class="small">Preventivo n. ${esc(S.prev || "…")}.${S.voci.some(v => !v.opz) ? " Le voci «Comune» valgono per ogni opzione." : ""}</p>` : ""}
+</section>`);
+  }
+  const nInv = 4 + pagV, tot = 5 + pagV, sez = pagV ? 7 : 6;
+  $("desk").innerHTML = (`
+<section class="page">${head(1)}
+  <div class="cover"><p class="meta">Il Suo percorso di cura</p><h1>Gentile ${esc(S.nome || "…")},</h1>${ed("intro")}
+    <p class="meta">Prima visita del ${fmt(dataVisita)}${S.clinico ? " · " + esc(S.clinico) : ""}</p></div>
+  <h2><span class="n">01</span> Cosa ci ha raccontato</h2>${ed("quote", "p", "quote", "Le parole del paziente")}${ed("richiesta")}
+  <h2><span class="n">02</span> Cosa abbiamo visto</h2>${ed("visto")}
+  ${foto()}
+</section>
+<section class="page">${head(2)}
+  <h2><span class="n">03</span> In sintesi</h2>
+  <div class="trio">
+    <div class="box good"><h3>La buona notizia</h3>${ed("buona")}</div>
+    <div class="box bad"><h3>Il problema</h3>${ed("problema")}</div>
+    <div class="box"><h3>L'obiettivo</h3>${ed("obiettivo")}</div>
+  </div>
+  <h2><span class="n">04</span> Le opzioni</h2>
+  <div class="opts">${S.opzioni.map((o, i) => `<div class="opt"><span class="tag">Opzione ${L(i)}</span>${ed(`opzioni.${i}.titolo`, "h3")}
+    <ul class="ed" contenteditable="true" data-k="opzioni.${i}.punti" data-list>${(o.punti.length ? o.punti : [""]).map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+    <p class="kv">Tempi: <span class="ed" contenteditable="true" data-k="opzioni.${i}.tempi">${esc(o.tempi)}</span></p></div>`).join("")}</div>
+  <button type="button" class="add" data-azione="opzione">+ Aggiungi un'opzione</button>
+  ${ed("nota_opzioni", "p", "small")}
+</section>
+<section class="page">${head(3)}
+  <h2><span class="n">05</span> Il percorso</h2>${ed("percorso_intro")}
+  <ol class="steps">${S.fasi.map((f, i) => `<li>${ed(`fasi.${i}.titolo`, "h3")}${ed(`fasi.${i}.testo`)}</li>`).join("")}</ol>
+  <button type="button" class="add" data-azione="fase">+ Aggiungi una fase</button>
+</section>
+${extra.join("")}
+<section class="page">${head(nInv)}
+  <h2><span class="n">${String(sez).padStart(2, "0")}</span> L'investimento</h2>
+  ${inline ? `<h3 class="voci-tit">Le prestazioni del preventivo</h3>${tabVoci(0, nv, false)}<button type="button" class="add" data-azione="voce">+ Aggiungi una voce</button>` : ""}
+  ${nv ? `<h3 class="voci-tit">Totale per opzione</h3>` : ""}<table><thead><tr><th>Opzione</th><th class="num">Importo</th><th class="num">Pagando tutto in anticipo (−${SCONTO}%)</th></tr></thead>
+  <tbody>${S.opzioni.map((o, i) => `<tr><td>${L(i)} · <span data-tit="${i}">${esc(o.titolo)}</span></td><td class="num"><input inputmode="decimal" data-imp="${i}" value="${o.importo ?? ""}"><span class="eu"> €</span><span class="pp">${o.importo > 0 ? eur(o.importo) : ""}</span></td><td class="num">${o.importo > 0 ? eur(o.importo * (1 - SCONTO / 100)) : ""}</td></tr>`).join("")}</tbody></table>
+  <p class="small">${S.voci.some(v => !v.opz) ? "Le voci «Comune» valgono per ogni opzione. " : ""}Preventivo n. ${esc(S.prev || "…")}.</p>
+  <div class="pay">
+    <div style="display:grid;gap:2mm"><h3>Preferisce pagare a rate?</h3>
+      <p>Inquadri il codice o tocchi il link: parta da quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento. Se preferisce, lo facciamo insieme in segreteria.</p>
+      <p class="small">Le soluzioni rateali sono soggette all'approvazione dell'istituto. Condizioni ed esempi nella pagina del calcolatore; prima della firma la segreteria consegna il modulo SECCI.</p></div>
+    <div class="qrs"><div class="qr"><a href="${esc(calcUrl())}" target="_blank" rel="noopener">${qrSvg(calcUrl())}<span>Calcolatore della rata</span><span class="url">${esc(calcUrl().replace(/^https:\/\//, ""))}</span></a></div>${linkPaziente ? `<div class="qr"><a href="${esc(linkPaziente)}" target="_blank" rel="noopener">${qrSvg(linkPaziente)}<span>La Sua pagina personale</span><span class="url">Apri la pagina</span></a></div>` : ""}</div>
+  </div>
+  <div class="valid"><h3>Validità e prossimi passi</h3>
+    <p>Questo preventivo è valido <b>${VALIDITA} giorni</b>, fino al <b>${fmt(sc)}</b>.</p>
+    <p>${esc(S.pres || "La segreteria")} La richiamerà entro il <b>${fmt(ri)}</b> per rispondere alle Sue domande.${S.tel ? ` Se vuole, può chiamarci prima: ${esc(S.tel)}.` : ""}</p></div>
+  <div class="signs"><div class="sign">Il paziente</div><div class="sign">Per lo studio · ${esc(S.pres || "")}</div></div>
+  <p class="small">{{studio.citta}}, ${fmt(dataVisita)}</p>
+</section>
+<section class="page">${head(tot)}
+  <h2><span class="n">${String(sez + 1).padStart(2, "0")}</span> Domande frequenti</h2>
+  <div class="faqs">${S.faq.map((f, i) => `<div class="faq">${ed(`faq.${i}.domanda`, "h3")}${ed(`faq.${i}.risposta`)}</div>`).join("")}</div>
+  <p class="foot">{{studio.ragione_sociale}} · {{studio.indirizzo}} · Documento personale: contiene informazioni sulla salute del paziente.</p>
+</section>`).replaceAll("§TOT§", tot);
+  controllaPagine(); if (inline && document.querySelectorAll(".page")[nInv - 1]?.classList.contains("troppo")) return render(true);
+  noteStaff();
+}
+function controllaPagine() { document.querySelectorAll(".page").forEach(p => p.classList.toggle("troppo", p.scrollHeight > p.clientHeight + 1)); }
+function noteStaff() {
+  const n = (S.note_staff || []).filter(Boolean);
+  $("note-staff").innerHTML = n.length ? `<div class="warn"><b>Da verificare prima della consegna (non visibile al paziente):</b><ul>${n.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+}
+
+// modifiche sul foglio
+$("desk").addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.voce != null && t.dataset.f === "descr") { S.voci[+t.dataset.voce].descr = t.textContent; controllaPagine(); return; }
+  if (t.dataset.voce != null) return;
+  if (t.dataset.cap) { immagini[t.dataset.cap].cap = t.textContent; return; }
+  if (t.dataset.imp != null) { const n = parseFloat(String(t.value).replace(/\./g, "").replace(",", ".")); S.opzioni[+t.dataset.imp].importo = isFinite(n) && n > 0 ? n : null; return; }
+  const k = t.closest("[data-k]")?.dataset.k; if (!k) return;
+  const el = t.closest("[data-k]");
+  set(k, el.hasAttribute("data-list") ? [...el.querySelectorAll("li")].map(li => li.textContent.trim()).filter(Boolean) : el.textContent);
+  const m = k.match(/^opzioni\.(\d+)\.titolo$/); if (m) { const sp = document.querySelector(`[data-tit="${m[1]}"]`); if (sp) sp.textContent = el.textContent; }
+  controllaPagine();
+});
+$("desk").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.voce != null && t.dataset.f !== "descr") {
+    const v = S.voci[+t.dataset.voce], f = t.dataset.f;
+    if (f === "opz") v.opz = t.value;
+    else { const n = parseFloat(String(t.value).replace(/\./g, "").replace(",", ".")); v[f] = isFinite(n) && n > 0 ? n : (f === "qta" ? 1 : null); }
+    render(); return;
+  }
+  if (t.dataset.imp != null) render();
+});
+$("desk").addEventListener("click", e => {
+  const vv = e.target.dataset.voceVia; if (vv != null) { S.voci.splice(+vv, 1); render(); return; }
+  const v = e.target.dataset.via; if (v) { immagini[v] = null; $(v === "rx" ? "f-rx" : "f-scan").value = ""; render(); return; }
+  const a = e.target.dataset.azione; if (!a) return;
+  if (a === "opzione") S.opzioni.push({ titolo: "", punti: [""], tempi: "", importo: null });
+  if (a === "fase") S.fasi.push({ titolo: "", testo: "" });
+  if (a === "voce") S.voci.push({ descr: "", opz: "A", qta: 1, prezzo: null });
+  render();
+});
+
+// campi della barra
+const campi = { "f-nome": "nome", "f-clinico": "clinico", "f-pres": "pres", "f-prev": "prev", "f-tel": "tel" };
+function caricaCampi() { for (const [id, k] of Object.entries(campi)) $(id).value = S[k] || ""; $("f-data").valueAsDate = dataVisita; }
+for (const [id, k] of Object.entries(campi)) $(id).addEventListener("input", () => { S[k] = $(id).value.trim(); render(); });
+$("f-data").addEventListener("input", () => { if ($("f-data").value) { dataVisita = new Date($("f-data").value + "T12:00:00"); render(); } });
+// Immagini: ridotte a 1600 px, impaginate da sole senza tagli (stessa altezza se sono due)
+function img(input, k) {
+  input.addEventListener("change", () => {
+    const f = input.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      immagini[k] = { src: c.toDataURL("image/jpeg", 0.86), ar: c.width / c.height, cap: immagini[k]?.cap || DIDA[k] };
+      render();
+    };
+    im.onerror = () => stato("stato-ai", "Immagine non leggibile: provi con un file JPG o PNG.", true);
+    im.src = url;
+  });
+}
+function foto() {
+  const ks = ["rx", "scan"].filter(k => immagini[k]);
+  if (!ks.length) return `<div class="shots vuote"><div class="shot">Radiografia: la carichi dalla barra in alto</div><div class="shot">Scansione o foto: la carichi dalla barra in alto</div></div>`;
+  const W = 178, GAP = 5, MAXH = ks.length === 1 ? 80 : 75; // mm utili della pagina
+  const somma = ks.reduce((t, k) => t + immagini[k].ar, 0);
+  const h = Math.min(MAXH, (W - GAP * (ks.length - 1)) / somma);
+  const col = ks.map(k => `${(h * immagini[k].ar).toFixed(1)}mm`).join(" ");
+  return `<div class="shots" style="grid-template-columns:${col}">${ks.map(k => `<div><div class="foto" style="height:${h.toFixed(1)}mm"><img src="${immagini[k].src}" alt=""><button type="button" class="via" data-via="${k}" aria-label="Togli l'immagine">×</button></div>
+    <p class="cap ed" contenteditable="true" data-cap="${k}">${esc(immagini[k].cap)}</p></div>`).join("")}</div>`;
+}
+img($("f-rx"), "rx"); img($("f-scan"), "scan");
+$("b-stampa").addEventListener("click", () => window.print());
+$("b-nuovo").addEventListener("click", () => {
+  S = { nome: "", clinico: S.clinico, pres: S.pres, prev: "", tel: S.tel, intro: "", quote: "", richiesta: "", visto: "", buona: "", problema: "", obiettivo: "",
+    opzioni: [{ titolo: "", punti: [""], tempi: "", importo: null }, { titolo: "", punti: [""], tempi: "", importo: null }], nota_opzioni: "", percorso_intro: "",
+    fasi: [{ titolo: "", testo: "" }], faq: Array.from({ length: 5 }, () => ({ domanda: "", risposta: "" })), messaggio_10gg: "", voci: [], note_staff: [] };
+  $("f-prev-file").value = ""; $("stato-prev").textContent = "";
+  immagini.rx = immagini.scan = null; ["f-rx", "f-scan"].forEach(id => { $(id).value = ""; });
+  $("appunti").value = ""; dataVisita = new Date(); linkPaziente = ""; $("out-link").hidden = true; $("stato-link").textContent = "";
+  caricaCampi(); render();
+});
+
+// codice di accesso: ricordato solo su questo computer
+try { $("f-codice").value = localStorage.getItem("{{studio.slug}}_codice_ai") || ""; } catch (e) {}
+$("f-codice").addEventListener("change", () => { try { localStorage.setItem("{{studio.slug}}_codice_ai", $("f-codice").value); } catch (e) {} });
+function stato(id, msg, err) { $(id).textContent = msg; $(id).classList.toggle("err", !!err); }
+
+// ── 1. rielaborazione AI ──
+$("b-ai").addEventListener("click", async () => {
+  const appunti = $("appunti").value.trim();
+  if (appunti.length < 40) return stato("stato-ai", "Incolli prima gli appunti della prima visita.", true);
+  $("b-ai").disabled = true; stato("stato-ai", "Sto scrivendo il report: di solito ci vuole meno di un minuto…");
+  try {
+    const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json", "x-codice": $("f-codice").value }, body: JSON.stringify({ appunti, nome: S.nome, pres: S.pres, preventivo: testoPreventivo() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.errore || "Errore " + r.status);
+    const d = j.dati;
+    for (const k of ["intro", "quote", "richiesta", "visto", "buona", "problema", "obiettivo", "nota_opzioni", "percorso_intro"]) S[k] = d[k] || "";
+    S.opzioni = (d.opzioni || []).length ? d.opzioni.map(o => ({ titolo: o.titolo || "", punti: o.punti || [], tempi: o.tempi || "", importo: o.importo > 0 ? o.importo : null })) : S.opzioni;
+    S.fasi = (d.fasi || []).length ? d.fasi : S.fasi;
+    S.faq = (d.faq || []).slice(0, 5);
+    S.note_staff = d.note_staff || [];
+    S.messaggio_10gg = d.messaggio_10gg || "";
+    linkPaziente = ""; $("out-link").hidden = true;
+    render(); stato("stato-ai", "Fatto. Rilegga il report e corregga dove serve.");
+  } catch (e) { stato("stato-ai", e.message, true); }
+  finally { $("b-ai").disabled = false; }
+});
+
+// ── 3. link cifrato per il paziente ──
+// versione leggera delle immagini per il telefono
+function riduci(src, max, q) {
+  return new Promise(ok => { const im = new Image(); im.onload = () => {
+    const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", q)); }; im.src = src; });
+}
+let linkPaziente = "";
+// conversione a blocchi: con le immagini i dati superano il limite di argomenti del browser
+const b64u = buf => { const u = new Uint8Array(buf); let t = ""; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+async function cifra(obj) {
+  const key = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(JSON.stringify(obj)));
+  return { key: b64u(key), iv: b64u(iv), ct: b64u(ct) };
+}
+$("b-link").addEventListener("click", async () => {
+  if (!S.nome) return stato("stato-link", "Scriva il nome del paziente nella barra in alto.", true);
+  $("b-link").disabled = true; stato("stato-link", "Creo il link…");
+  try {
+    const sc = giorni(VALIDITA), ri = giorni(RICHIAMO);
+    const foto = [];
+    for (const k of ["rx", "scan"]) if (immagini[k]) foto.push({ src: await riduci(immagini[k].src, 1000, 0.75), cap: immagini[k].cap || "" });
+    const contenuto = { v: 1, ...S, note_staff: undefined, messaggio_10gg: undefined, immagini: foto, data: dataVisita.toISOString(), scadenza: sc.toISOString(), richiamo: ri.toISOString(), sconto: SCONTO, calc: calcUrl() };
+    const c = await cifra(contenuto);
+    const r = await fetch("/api/link", { method: "POST", headers: { "Content-Type": "application/json", "x-codice": $("f-codice").value }, body: JSON.stringify({ iv: c.iv, ct: c.ct, scade: sc.toISOString() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.errore || "Errore " + r.status);
+    linkPaziente = `${location.origin}/r/${j.id}#${c.key}`;
+    const firma = S.pres ? `${S.pres}, {{calc.nome_esteso}}` : "{{calc.nome_esteso}}";
+    $("msg").value = `Gentile ${S.nome}, grazie per la visita.\n\nQui trova il riepilogo e il Suo percorso di cura:\n${linkPaziente}\n\nPer calcolare la rata che preferisce:\n${calcUrl()}\n\nIl preventivo è valido fino al ${fmt(sc)}. La richiamerò entro il ${fmt(ri)}; per qualsiasi domanda può scrivermi qui.\n\n${firma}`;
+    const m10 = (S.messaggio_10gg || `Gentile ${S.nome}, sono ${S.pres || "la segreteria"} dello {{calc.nome_esteso}}. Ha avuto modo di guardare il Suo percorso di cura? Se ha domande, anche sui tempi o sulla rata, sono qui per Lei.`).trim();
+    $("msg10").value = `${m10}\n\nIl Suo riepilogo: ${linkPaziente}\nCalcolo della rata: ${calcUrl()}\n\nIl preventivo resta valido fino al ${fmt(sc)}.`;
+    $("quando10").textContent = fmt(giorni(10));
+    aggiornaWa(); $("out-link").hidden = false; render();
+    stato("stato-link", "Link pronto. Il QR della pagina personale ora è anche nel report.");
+  } catch (e) { stato("stato-link", e.message, true); }
+  finally { $("b-link").disabled = false; }
+});
+function aggiornaWa() {
+  let n = $("f-cell").value.replace(/\D/g, ""); if (n && n.length <= 10) n = "39" + n;
+  $("b-wa").href = `https://wa.me/${n}?text=${encodeURIComponent($("msg").value)}`;
+  $("b-wa10").href = `https://wa.me/${n}?text=${encodeURIComponent($("msg10").value)}`;
+}
+$("msg").addEventListener("input", aggiornaWa); $("msg10").addEventListener("input", aggiornaWa); $("f-cell").addEventListener("input", aggiornaWa);
+async function copia(id) {
+  try { await navigator.clipboard.writeText($(id).value); stato("stato-link", "Messaggio copiato."); }
+  catch (e) { $(id).select(); stato("stato-link", "Selezionato: lo copi con Ctrl+C."); }
+}
+$("b-copia").addEventListener("click", () => copia("msg"));
+$("b-copia10").addEventListener("click", () => copia("msg10"));
+// promemoria dei richiami nel calendario di chi presenta (solo nome del paziente)
+$("b-ics").addEventListener("click", () => {
+  const d = n => { const x = giorni(n); return `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, "0")}${String(x.getDate()).padStart(2, "0")}`; };
+  const ev = (n, titolo, testo) => `BEGIN:VEVENT\r\nUID:{{studio.slug}}-${Date.now()}-${n}@{{studio.progetto_vercel}}\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z\r\nDTSTART:${d(n)}T093000\r\nDTEND:${d(n)}T094500\r\nSUMMARY:${titolo}\r\nDESCRIPTION:${testo}\r\nEND:VEVENT\r\n`;
+  const p = `preventivo ${S.prev || ""}`.trim();
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Studio {{studio.nome_breve}}//Richiami//IT\r\n`
+    + ev(RICHIAMO, `Chiamare ${S.nome} (${p})`, "Domande\\, dubbi\\, rata.")
+    + ev(10, `Messaggio dei 10 giorni a ${S.nome}`, "Inviare il messaggio dei 10 giorni preparato nel report.")
+    + ev({{calc.ultima_chiamata}}, `Ultima chiamata a ${S.nome}: preventivo in scadenza`, `Il preventivo scade il ${fmt(giorni(VALIDITA))}.`)
+    + `END:VCALENDAR\r\n`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = `richiami-${(S.nome || "paziente").replace(/[^A-Za-z0-9]+/g, "-")}.ics`;
+  document.body.append(a); a.click(); a.remove();
+});
+
+// ── preventivo economico: l'AI legge il file e ne estrae le voci (il file non viene allegato) ──
+function testoPreventivo() {
+  return S.voci.filter(v => v.descr || v.prezzo).map(v => `${v.descr} | opzione ${v.opz || "comune"} | q.tà ${v.qta || 1} | ${v.prezzo ?? ""} €`).join("\n").slice(0, 8000);
+}
+const leggiFile = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(f); });
+$("f-prev-file").addEventListener("change", async () => {
+  const f = $("f-prev-file").files[0]; if (!f) return;
+  const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  stato("stato-prev", "Leggo il preventivo: di solito ci vogliono 10-20 secondi…");
+  try {
+    let url = await leggiFile(f);
+    if (!pdf) url = await riduci(url, 1600, 0.85);
+    const data = url.slice(url.indexOf(",") + 1);
+    if (data.length > 4000000) throw new Error("Il file è troppo pesante (oltre 3 MB): esporti il PDF da {{gestionale}} o usi una foto.");
+    const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json", "x-codice": $("f-codice").value },
+      body: JSON.stringify({ modo: "voci", file: { media_type: pdf ? "application/pdf" : "image/jpeg", data } }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.errore || "Errore " + r.status);
+    const d = j.dati, lettere = [];
+    S.voci = (d.voci || []).filter(v => v.descr || v.prezzo).map(v => {
+      const opz = /^[A-F]$/.test(v.opz || "") ? v.opz : "";
+      if (opz) lettere.push(opz.charCodeAt(0) - 65);
+      return { descr: v.descr || "", opz, qta: v.qta > 0 ? v.qta : 1, prezzo: typeof v.prezzo === "number" ? v.prezzo : null };
+    });
+    const serve = Math.max(0, ...lettere) + 1;
+    while (S.opzioni.length < serve) S.opzioni.push({ titolo: "", punti: [""], tempi: "", importo: null });
+    (d.titoli_opzioni || []).forEach((t, i) => { if (S.opzioni[i] && !S.opzioni[i].titolo && t) S.opzioni[i].titolo = t; });
+    if ((!S.prev || /0000$/.test(S.prev)) && d.numero) { S.prev = d.numero; $("f-prev").value = d.numero; }
+    S.note_staff = [...(S.note_staff || []), ...(d.note_staff || [])];
+    render();
+    stato("stato-prev", `Ho inserito ${S.voci.length} ${S.voci.length === 1 ? "voce" : "voci"} nel prospetto dell'investimento: le controlli con il preventivo.`);
+  } catch (e) { stato("stato-prev", e.message || "Non riesco a leggere il file.", true); }
+  finally { $("f-prev-file").value = ""; }
+});
+$("b-voce").addEventListener("click", () => { S.voci.push({ descr: "", opz: "A", qta: 1, prezzo: null }); render(); document.querySelector("[data-f=descr]:last-of-type")?.scrollIntoView({ block: "center" }); });
+
+caricaCampi(); render();
+</script>
+</body>
+</html>

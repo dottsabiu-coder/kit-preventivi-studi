@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rate serene Studio {{studio.nome_breve}}</title>
+<meta name="description" content="Simuli la rata mensile del suo piano di cura allo {{calc.nome_esteso}} di {{studio.citta}}: scelga quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento.">
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --fg: #18203a; --muted: #586079; --line: #dbe0ec;
+  --accent: {{colori.primario}}; --accent-strong: {{colori.primario_scuro}}; --accent-soft: {{colori.tinta}}; --on-accent: #ffffff;
+  --warm: #f4ece6; --warm-fg: #6a4b39; --bad: #a23b2c;
+  --font-display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1420; --surface: #171e2d; --fg: #e6e9f2; --muted: #a3abbf; --line: #2a3349;
+  --accent: {{colori.primario_dark}}; --accent-strong: {{colori.primario_scuro_dark}}; --accent-soft: {{colori.tinta_dark}}; --on-accent: {{colori.su_primario_dark}};
+  --warm: #2e241d; --warm-fg: #ecd3c2; --bad: #f08f7f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1420; --surface: #171e2d; --fg: #e6e9f2; --muted: #a3abbf; --line: #2a3349;
+  --accent: {{colori.primario_dark}}; --accent-strong: {{colori.primario_scuro_dark}}; --accent-soft: {{colori.tinta_dark}}; --on-accent: {{colori.su_primario_dark}};
+  --warm: #2e241d; --warm-fg: #ecd3c2; --bad: #f08f7f; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+.in { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1.08; font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: clamp(1.35rem, 3.6vw, 1.75rem); line-height: 1.2; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { text-transform: uppercase; letter-spacing: .09em; font-size: .75rem; color: var(--accent); font-weight: 600; }
+.logo { width: 220px; max-width: 70%; height: auto; display: block; }
+.lead { font-size: 1.12rem; color: var(--muted); max-width: 58ch; }
+.cta { justify-self: start; display: inline-block; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; padding: 12px 20px; border-radius: 999px; }
+.cta:hover { background: var(--accent-strong); }
+section { padding-block: 2.5rem; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 18px; }
+.field { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+.field label, .field .lbl { font-weight: 600; }
+.field .hint { color: var(--muted); font-size: .88rem; }
+.money { display: flex; align-items: center; gap: 8px; }
+.money input, select { flex: 1; min-width: 0; font: inherit; font-size: 1.15rem; font-variant-numeric: tabular-nums; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
+select { font-size: 1rem; }
+.money span { color: var(--muted); font-weight: 600; }
+input:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); }
+.money span { white-space: nowrap; }
+.key { border-left: 4px solid var(--accent); padding-left: 14px; }
+.results { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.results > *, .panel > * { min-width: 0; }
+.opt { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.opt-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
+.opt-name { font-weight: 600; }
+.pill { font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.note { color: var(--muted); font-size: .88rem; }
+.summary { background: var(--accent); color: var(--on-accent); border-radius: 16px; padding: 18px 20px; display: grid; gap: 6px; }
+.summary .eyebrow, .summary .note { color: inherit; opacity: .88; }
+.summary h2 { font-size: 1.5rem; }
+.alert { background: var(--warm); color: var(--warm-fg); border-radius: 16px; padding: 16px 18px; display: grid; gap: 6px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+tr.sel td { background: var(--accent-soft); font-weight: 600; }
+tr.fuori td { color: var(--muted); }
+tr.usura td { color: var(--bad); text-decoration: line-through; }
+.tw { overflow-x: auto; }
+.legal { background: var(--warm); color: var(--warm-fg); border-radius: 16px; padding: 18px 20px; display: grid; gap: 8px; font-size: .92rem; }
+.legal h3 { color: inherit; }
+footer { padding-block: 2rem 3rem; color: var(--muted); font-size: .8rem; }
+footer .in { display: grid; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) { .cta { transition: background .2s; } }
+
+.hero { padding-top: calc(env(safe-area-inset-top, 0px) + 2rem); padding-bottom: 2.5rem; background: linear-gradient(180deg, var(--accent-soft), var(--bg)); }
+.hero .in { display: grid; gap: 16px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 18px; }
+.step { display: grid; gap: 6px; align-content: start; }
+.step .n { font-family: var(--font-display); font-weight: 800; color: var(--accent); font-size: 1.6rem; line-height: 1; }
+.step p { color: var(--muted); font-size: .95rem; }
+.wrap { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+.two .opt p { color: var(--muted); font-size: .95rem; }
+.faq { display: grid; gap: 10px; margin-top: 16px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: 8px; color: var(--muted); }
+.contact { display: grid; gap: 10px; }
+.carta { border: 0; margin: 0; padding: 0; min-width: 0; }
+.carta legend { padding: 0; margin-bottom: 6px; }
+.carta label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.carta input { margin-top: .3em; accent-color: var(--accent); }
+.contact .ph { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; }
+.contact a { color: var(--accent); }
+.brand-row { display: flex; gap: 14px; align-items: center; }
+.brand-row img { width: 64px; height: auto; }
+.brand-txt { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; line-height: 1.35; color: var(--muted); }
+.brand-txt b { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="in">
+    <div class="brand-row"><img src="/logo.png" alt="" width="64" height="60"><span class="brand-txt">{{calc.tipo_br}}<br><b>{{studio.nome_breve}}</b></span></div>
+    <h1>Quanto al mese è sereno per lei?</h1>
+    <p class="lead">Parta da qui. Scelga la cifra mensile che non pesa sul bilancio della sua famiglia: le mostriamo in quanti mesi completa il pagamento del suo piano di cura.</p>
+    <a class="cta" href="#calcolatore">Calcoli la sua rata</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="in">
+      <p class="eyebrow">Come funziona</p>
+      <h2>Prima la salute, poi i numeri</h2>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>La visita e il report</h3><p>Dopo la prima visita riceve il report del suo piano di cura: cosa abbiamo visto, le possibili soluzioni e, per ultimo, il preventivo.</p></div>
+        <div class="step"><span class="n">2</span><h3>La sua rata</h3><p>Con il calcolatore qui sotto sceglie la cifra mensile che le è comoda. Se lo preferisce, lo facciamo insieme in studio.</p></div>
+        <div class="step"><span class="n">3</span><h3>La pratica in segreteria</h3><p>La segreteria verifica con lei la soluzione più adatta, le consegna il modulo informativo (SECCI) quando previsto e prepara la richiesta.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calcolatore" style="padding-top:0">
+    <div class="in wrap">
+      <div><p class="eyebrow">Simulazione</p><h2>Calcoli la sua rata</h2></div>
+      <div class="panel" aria-label="Dati della simulazione">
+        <div class="field">
+          <label for="importo">Importo del preventivo</label>
+          <div class="money"><input id="importo" type="number" inputmode="decimal" min="0" step="10" value="4800"><span>€</span></div>
+        </div>
+        <div class="field">
+          <label for="anticipo">Anticipo che desidera versare (facoltativo)</label>
+          <div class="money"><input id="anticipo" type="number" inputmode="decimal" min="0" step="10" value="0"><span>€</span></div>
+        </div>
+        <fieldset class="field carta">
+          <legend class="lbl">Con quale carta pagherebbe le rate?</legend>
+          <label><input type="radio" name="carta" value="debito" checked> Bancomat o carta di debito collegata al conto (anche Postamat)</label>
+          <label><input type="radio" name="carta" value="altro"> Carta di credito, carta prepagata (per esempio Postepay) o nessuna di queste</label>
+          <span class="hint">Alcune soluzioni accettano solo bancomat e carte di debito: in base alla sua risposta le mostriamo quelle disponibili.</span>
+        </fieldset>
+        <div class="field key">
+          <label for="rata">Cifra mensile sostenibile</label>
+          <span class="hint">Quanto può dedicare ogni mese senza rinunce?</span>
+          <div class="money"><input id="rata" type="number" inputmode="decimal" min="0" step="5" value="250"><span>€ / mese</span></div>
+          <input id="rataRange" type="range" min="20" max="1500" step="5" value="250" aria-label="Cifra mensile sostenibile, cursore">
+        </div>
+      </div>
+      <div aria-live="polite" class="results" id="results"></div>
+      <div class="opt"><span class="pill">Pagamento in un'unica soluzione</span><p>Se preferisce pagare tutto il piano di cura in anticipo, lo studio le riconosce uno <strong>sconto del {{preventivo.sconto}}%</strong> sul preventivo.</p></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="in legal">
+      <h3>Esempi rappresentativi</h3>
+      {{testi.esempi_html}}
+      <p>Messaggio pubblicitario con finalità promozionale. Ogni soluzione di pagamento è salvo approvazione dell'istituto. Prima della firma la segreteria consegna il modulo «Informazioni europee di base sul credito ai consumatori» (SECCI) con tutte le condizioni.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="in">
+      <p class="eyebrow">Domande frequenti</p>
+      <h2>Prima di scegliere</h2>
+      <div class="faq">
+        {{testi.faq_soluzioni_html}}
+        {{testi.faq_carte_html}}
+        <details><summary>Devo versare un anticipo?</summary><p>No, è facoltativo. Se lo versa, la cifra da dividere in rate scende e la rata o la durata si riducono. Con un anticipo l'importo può anche rientrare nei {{finanza.soglia_testo}} di {{finanza.dilazione.nome}}.</p></details>
+        {{testi.faq_istituto_html}}
+        <details><summary>E se pago tutto subito?</summary><p>Se paga l'intero piano di cura in anticipo, lo studio le riconosce uno sconto del {{preventivo.sconto}}% sul preventivo.</p></details>
+        <details><summary>E se la rata non sta nel mio bilancio?</summary><p>Ne parliamo insieme: possiamo valutare un anticipo, dividere il piano di cura in fasi o scegliere un'altra soluzione di pagamento.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="in contact">
+      <p class="eyebrow">Ha domande?</p>
+      <h2>La segreteria è a sua disposizione</h2>
+      <p class="ph">{{studio.telefono}}</p>
+      <p>{{studio.indirizzo}} · <a href="https://www.google.com/maps/search/?api=1&query={{calc.indirizzo_url}}" rel="noopener">Apri la mappa</a></p>
+      <p class="note">{{studio.orari}}</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <p>{{testi.nota_simulazione}}</p>
+    <p>{{studio.ragione_sociale}} · {{studio.indirizzo}}</p>
+  </div>
+</footer>
+
+<script src="/dati.js"></script>
+<script>
+const SOGLIA = {{finanza.soglia}};      // fino a {{finanza.soglia_testo}} {{finanza.dilazione.nome}}, sopra finanziamento
+const PAGODIL_MIN = {{finanza.dilazione.min_rate}}, PAGODIL_MAX = {{finanza.dilazione.max_rate}};
+for (const k in LISTINI) for (const a in LISTINI[k]) { const v = LISTINI[k][a], r = Array.isArray(v) ? v : v.r; for (let i = r.length - 1; i >= 0; i--) if (r[i][2] === null) r.splice(i, 1); }
+const SCONTO_ANTICIPATO = {{preventivo.sconto}}; // % se paga tutto in anticipo
+
+{{gen.prodotti_js}}
+const eur = v => v.toLocaleString("it-IT", {style: "currency", currency: "EUR", useGrouping: "always"});
+const pct = (v, d) => v.toLocaleString("it-IT", {minimumFractionDigits: d, maximumFractionDigits: d}) + "%";
+const num = id => { const v = parseFloat(String(document.getElementById(id).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : 0; };
+const PAGODIL_DURATE = []; for (let n = PAGODIL_MIN; n <= PAGODIL_MAX; n++) PAGODIL_DURATE.push(n);
+function keys(t) { return Object.keys(t).map(Number).sort((a, b) => a - b); }
+// Restituisce il piano per un importo da finanziare con un prodotto: righe ordinate per durata
+function piano(prod, fin) {
+  const P = PRODOTTI[prod];
+  if (prod === "pagodil") {
+    return { prod, chiave: fin, righe: PAGODIL_DURATE.map(n => ({ n, rata: Math.ceil(fin / n * 100) / 100, tan: 0, taeg: 0, tot: fin, contr: null, liq: null })) };
+  }
+  const ks = keys(P.tab);
+  if (fin < ks[0]) return { prod, errore: "sotto", min: ks[0] };
+  if (fin > ks[ks.length - 1]) return { prod, errore: "sopra", max: ks[ks.length - 1] };
+  const k = ks.find(x => x >= fin - 1e-9);
+  const voce = P.tab[k];
+  const lista = Array.isArray(voce) ? voce : voce.r;
+  const ist = Array.isArray(voce) ? 0 : voce.ist;
+  return { prod, chiave: k, ist, righe: lista.map(r => ({ n: r[0], rata: r[1], taeg: r[2], tan: r[3], tot: Math.round(r[0] * r[1] * 100) / 100, contr: r.length > 4 ? r[4] : null, liq: r.length > 5 ? r[5] : null, usura: r[2] === null })) };
+}
+function migliore(p, R) { return p.righe ? p.righe.find(r => !r.usura && r.rata <= R + 0.005) || null : null; }
+function minima(p) { const ok = p.righe.filter(r => !r.usura); return ok[ok.length - 1]; }
+// Anticipo minimo (a passi di 50 €) per stare nella cifra mensile
+function anticipoNecessario(fin, R, scegli) {
+  for (let a = 50; a < fin; a += 50) {
+    const f = fin - a, prod = scegli(f);
+    if (!prod) continue;
+    const p = piano(prod, f);
+    if (p.errore) continue;
+    if (migliore(p, R)) return { a, prod, p };
+  }
+  return null;
+}
+
+const carta = () => document.querySelector("input[name=carta]:checked").value;
+const scegli = f => carta() === "debito" ? (f <= SOGLIA ? "{{finanza.regole.debito_sotto}}" : "{{finanza.regole.debito_sopra}}") : (f <= SOGLIA ? "{{finanza.regole.altro_sotto}}" : "{{finanza.regole.altro_sopra}}");
+const res = document.getElementById("results");
+function riga(r, best, R) {
+  const cls = r.rata <= R + 0.005 ? "sel" : "fuori";
+  return `<tr class="${cls}"><td>${r.n} mesi</td><td>${eur(r.rata)}</td><td>${pct(r.tan, 3)}</td><td>${pct(r.taeg, 2)}</td><td>${eur(r.tot)}</td></tr>`;
+}
+function tabella(p, best, R) {
+  let righe = p.righe;
+  return `<div class="tw"><table><caption class="note" style="text-align:left;caption-side:bottom;padding-top:8px">Evidenziate le durate con rata entro ${eur(R)} al mese.</caption><thead><tr><th>Durata</th><th>Rata</th><th>TAN</th><th>TAEG</th><th>Totale rate</th></tr></thead><tbody>${righe.map(r => riga(r, best, R)).join("")}</tbody></table></div>`;
+}
+function render() {
+  const imp = num("importo"), ant = Math.min(num("anticipo"), imp), R = num("rata");
+  const fin = Math.round((imp - ant) * 100) / 100;
+  if (!imp) { res.innerHTML = `<div class="alert"><p>Inserisca l'importo del preventivo per vedere le rate.</p></div>`; return; }
+  if (fin <= 0) { res.innerHTML = `<div class="alert"><p>Con questo anticipo il preventivo è già coperto: non c'è nulla da dividere in rate.</p></div>`; return; }
+  const prod = scegli(fin), p = piano(prod, fin);
+  if (p.errore === "sopra") { res.innerHTML = `<div class="alert"><h3>Importo oltre il listino</h3><p>Per importi da finanziare oltre ${eur(p.max)} la segreteria le prepara una proposta su misura. Ci chiami: le spieghiamo tutte le possibilità.</p></div>`; return; }
+  if (p.errore === "sotto") { res.innerHTML = `<div class="alert"><h3>Importo sotto il minimo finanziabile</h3><p>Per importi da dividere in rate sotto ${eur(p.min)} la segreteria le indica le possibilità di pagamento con lo studio.</p></div>`; return; }
+  if (!R) { res.innerHTML = `<div class="alert"><p>Indichi la cifra mensile che le è comoda.</p></div>`; return; }
+  const best = migliore(p, R);
+  let html = "";
+  const nota = ((p.chiave !== fin && prod !== "pagodil") ? `<p class="note">Calcolato sull'importo di tabella di ${eur(p.chiave)}.</p>` : "") + (p.ist ? `<p class="note">Comprende spese di istruttoria di ${eur(p.ist)}: importo finanziato ${eur(p.chiave + p.ist)}.</p>` : "");
+  const sotto = ant > 0 ? `<p class="note">Importo da dividere in rate: ${eur(fin)} (preventivo ${eur(imp)} meno anticipo ${eur(ant)}).</p>` : "";
+  if (best) {
+    const ok = p.righe.filter(r => !r.usura && r.rata <= R + 0.005), last = ok[ok.length - 1];
+    html += `<div class="summary"><p class="eyebrow">${PRODOTTI[prod].nome}</p><h2>${ok.length === 1 ? "1 durata" : ok.length + " durate"} entro ${eur(R)} al mese</h2>`
+      + `<p class="note">${ok.length === 1 ? `${best.n} rate da ${eur(best.rata)}` : `Da ${best.n} rate da ${eur(best.rata)} a ${last.n} rate da ${eur(last.rata)}`}. Le trova evidenziate qui sotto, con TAN, TAEG e totale di ogni durata.</p></div>`;
+  } else {
+    const m = minima(p), an = anticipoNecessario(fin, R, scegli);
+    html += `<div class="alert"><h3>Con ${eur(R)} al mese non ci si arriva</h3><p>La rata più bassa possibile è ${eur(m.rata)} in ${m.n} mesi.`
+      + (an ? ` Con un anticipo di circa ${eur(an.a + ant)} la rata di almeno una durata rientrerebbe nella sua cifra.` : "")
+      + `</p><p>Ne parliamo insieme in segreteria: possiamo anche dividere il piano di cura in fasi.</p></div>`;
+  }
+  html += `<div class="opt"><div class="opt-head"><span class="opt-name">Tutte le durate</span><span class="pill">${PRODOTTI[prod].breve}</span></div>${sotto}${nota}${tabella(p, best, R)}</div>`;
+  res.innerHTML = html;
+}
+const rata = document.getElementById("rata"), range = document.getElementById("rataRange");
+rata.addEventListener("input", () => { range.value = rata.value; render(); });
+range.addEventListener("input", () => { rata.value = range.value; render(); });
+["importo", "anticipo"].forEach(id => document.getElementById(id).addEventListener("input", render));
+document.querySelectorAll("input[name=carta]").forEach(e => e.addEventListener("change", render));
+const qImp = parseFloat(new URLSearchParams(location.search).get("importo"));
+if (qImp > 0) { document.getElementById("importo").value = Math.round(qImp); addEventListener("load", () => document.getElementById("calcolatore").scrollIntoView()); }
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+ "studio": {
+  "tipo": "Studio Dentistico",
+  "nome_breve": "Esempio",
+  "ragione_sociale": "Studio Esempio srl (studio di fantasia)",
+  "indirizzo": "Via dell'Esempio 1, Città",
+  "citta": "Città",
+  "telefono": "[telefono dello studio]",
+  "orari": "[orari della segreteria]",
+  "slug": "esempio",
+  "progetto_vercel": "rate-studio-esempio",
+  "logo": "logo.png",
+  "icona": "icon.png"
+ },
+ "persone": {"presenta": "Laura", "clinico": "Dott. [nome del clinico]"},
+ "gestionale": "[gestionale]",
+ "segreteria": "segreteria-0e5a1b2c",
+ "preventivo": {"sconto": 5, "validita": 30, "richiamo": 3},
+ "colori": {
+  "primario": "#2f6b5a", "primario_scuro": "#1f4a3e", "tinta": "#e6f1ed",
+  "primario_dark": "#8cc9b5", "primario_scuro_dark": "#b4dccf", "titoli_dark": "#9fd3c2", "tinta_dark": "#1a2e28", "su_primario_dark": "#0b1c17"
+ },
+ "finanza": {
+  "soglia": 6000,
+  "data_listini": "listini inventati per le prove",
+  "dilazione": {"nome": "Dilazione Facile", "istituto": "[istituto]", "min_rate": 3, "max_rate": 18,
+   "nome_pazienti": "Dilazione Facile · tasso zero", "breve": "Dilazione", "nome_interno": "Dilazione Facile · tasso zero, max 18 rate", "menu": "Dilazione Facile"},
+  "prodotti": [
+   {"codice": "FA", "nome": "Finanziamento rateale", "breve": "Finanziamento", "nome_interno": "FA compensato · TAN 7,90%", "breve_interno": "FA", "menu": "FA compensato"},
+   {"codice": "FB", "nome": "Finanziamento rateale", "breve": "Finanziamento", "nome_interno": "FB · interessi a carico del paziente", "breve_interno": "FB", "menu": "FB interessi paziente"},
+   {"codice": "FZ", "nome": "Finanziamento a tasso zero", "breve": "Tasso zero", "nome_interno": "FZ · tasso zero", "breve_interno": "FZ", "menu": "FZ tasso zero"}
+  ],
+  "regole": {"debito_sotto": "pagodil", "debito_sopra": "FA", "altro_sotto": "FB", "altro_sopra": "FZ"}
+ },
+ "listini": "listini.json",
+ "testi": {}
+}
