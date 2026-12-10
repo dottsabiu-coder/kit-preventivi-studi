@@ -5,6 +5,7 @@ Da compilare con lo studio prima di generare il sito. Tra parentesi la chiave di
 ## Identità
 
 - [ ] Tipo e nome come appare ai pazienti: «Studio Odontoiatrico» + «Rossi» (`studio.tipo`, `studio.nome_breve`)
+- [ ] Preposizione davanti al nome: il kit la ricava da `studio.tipo` («dello Studio», «del Centro», «dell'Ambulatorio»). Per un nome femminile va indicata: `"preposizioni": {"del": "della", "al": "alla"}` in `studio`
 - [ ] Ragione sociale (`studio.ragione_sociale`)
 - [ ] Indirizzo completo e città (`studio.indirizzo`, `studio.citta`)
 - [ ] Telefono della segreteria e orari (`studio.telefono`, `studio.orari`)

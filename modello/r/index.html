@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Il Suo percorso di cura · Studio {{studio.nome_breve}}</title>
+<title>Il Suo percorso di cura · {{calc.nome_esteso}}</title>
 <link rel="icon" href="/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
@@ -142,7 +142,7 @@ function mostra(S) {
     <footer><p>Questa pagina è riservata a Lei e resta attiva fino al ${fmt(S.scadenza)}. La preghiamo di non inoltrarla: contiene informazioni sulla Sua salute.</p>
     <p>{{studio.ragione_sociale}} · {{studio.indirizzo}}</p></footer></div>
     <div class="bar"><div class="w">${tel ? `<a class="btn ghost" href="tel:${tel}">☎&nbsp; Chiami lo studio</a>` : ""}${calc ? `<a class="btn pri" href="${calc}" target="_blank" rel="noopener">€&nbsp; La Sua rata</a>` : ""}</div></div>`;
-  document.title = `Il Suo percorso di cura · Studio {{studio.nome_breve}}`;
+  document.title = `Il Suo percorso di cura · {{calc.nome_esteso}}`;
   const lb = document.createElement("div"); lb.className = "lb"; lb.innerHTML = `<button type="button" aria-label="Chiudi">×</button><img alt="">`;
   document.body.append(lb); lb.addEventListener("click", () => lb.classList.remove("on"));
   app.addEventListener("click", e => { if (e.target.dataset.zoom != null) { lb.querySelector("img").src = e.target.src; lb.classList.add("on"); } });

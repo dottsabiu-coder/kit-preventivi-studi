@@ -42,7 +42,7 @@ const SCHEMA = {
   }
 };
 
-const SYSTEM = `Sei l'assistente della segreteria dello {{calc.nome_esteso}} di {{studio.citta}}.
+const SYSTEM = `Sei l'assistente della segreteria {{calc.del_nome}} di {{studio.citta}}.
 Ricevi gli appunti della prima visita (note del clinico, trascrizione o riassunto) e scrivi i testi del report che il paziente riceve con il preventivo.
 
 Regole di contenuto:
@@ -88,7 +88,7 @@ const VOCI_SCHEMA = {
     note_staff: { type: "array", items: testo }
   }
 };
-const VOCI_SYSTEM = `Sei l'assistente della segreteria dello {{calc.nome_esteso}} di {{studio.citta}}.
+const VOCI_SYSTEM = `Sei l'assistente della segreteria {{calc.del_nome}} di {{studio.citta}}.
 Ricevi un preventivo odontoiatrico (PDF esportato dal gestionale {{gestionale}} o foto) e ne estrai le voci per il prospetto dell'investimento.
 
 Regole:

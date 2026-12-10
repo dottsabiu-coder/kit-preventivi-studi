@@ -65,7 +65,12 @@ def valori(cfg, D):
         f'PRODOTTI.{p["codice"]}.nome = {json.dumps(p["nome_interno"], ensure_ascii=False)}; PRODOTTI.{p["codice"]}.breve = {json.dumps(p["breve_interno"], ensure_ascii=False)};\n' for p in prods)
     menu = (f'<option value="pagodil">{dil["menu"]}</option>' if dil else '') + ''.join(f'<option value="{p["codice"]}">{p["menu"]}</option>' for p in prods)
     st = cfg['studio']; pv = cfg['preventivo']
-    calc = {'nome_esteso': f'{st["tipo"]} {st["nome_breve"]}', 'tipo_br': st['tipo'].replace(' ', '<br>'),
+    # preposizione articolata davanti al nome: «dello Studio …», «del Centro …», «dell'Ambulatorio …»
+    t0 = st['tipo'].strip().lower()
+    art = ("dell'", "all'") if t0[:1] in 'aeiou' else ('dello', 'allo') if re.match(r'(s[^aeiou]|z|gn|ps|x|y)', t0) else ('del', 'al')
+    pr = st.get('preposizioni', {}); art = (pr.get('del', art[0]), pr.get('al', art[1]))  # es. «della», «alla» per «Clinica»
+    ne = f'{st["tipo"]} {st["nome_breve"]}'; sp = lambda a: a if a.endswith("'") else a + ' '
+    calc = {'nome_esteso': ne, 'del_nome': sp(art[0]) + ne, 'al_nome': sp(art[1]) + ne, 'tipo_br': st['tipo'].replace(' ', '<br>'),
             'indirizzo_url': re.sub(r'\s+', '+', st['indirizzo'].replace(',', '')), 'ultima_chiamata': pv['validita'] - 5}
     v = dict(cfg); v['calc'] = calc; v['colori'] = colori_completi(cfg['colori'])
     for a, b, nome in (('primario', '#ffffff', 'testo bianco sul colore principale'), ('primario_dark', '#171e2d', 'colore principale nel tema scuro')):

@@ -234,7 +234,7 @@ const ESEMPIO = {
     { domanda: "Come devo pulire il nuovo dente?", risposta: "Come un dente naturale: spazzolino, filo o scovolino. In studio Le mostriamo come farlo bene." },
     { domanda: "Posso pagare a rate?", risposta: "Sì. Con il calcolatore indicato nel report può partire da quanto è sereno pagare al mese. La segreteria La accompagna nella scelta e nella pratica." }
   ],
-  messaggio_10gg: "Gentile Giulia, sono {{persone.presenta}} dello {{calc.nome_esteso}}. Ha avuto modo di guardare il Suo percorso? So che Le sta a cuore tornare a masticare bene senza pensieri sui costi: se vuole, possiamo rivedere insieme la rata più comoda per Lei. Per qualsiasi dubbio sono qui.",
+  messaggio_10gg: "Gentile Giulia, sono {{persone.presenta}} {{calc.del_nome}}. Ha avuto modo di guardare il Suo percorso? So che Le sta a cuore tornare a masticare bene senza pensieri sui costi: se vuole, possiamo rivedere insieme la rata più comoda per Lei. Per qualsiasi dubbio sono qui.",
   voci: [],
   note_staff: []
 };
@@ -489,7 +489,7 @@ $("b-link").addEventListener("click", async () => {
     linkPaziente = `${location.origin}/r/${j.id}#${c.key}`;
     const firma = S.pres ? `${S.pres}, {{calc.nome_esteso}}` : "{{calc.nome_esteso}}";
     $("msg").value = `Gentile ${S.nome}, grazie per la visita.\n\nQui trova il riepilogo e il Suo percorso di cura:\n${linkPaziente}${r3dUrl() ? `\n\nIl Suo progetto in 3D:\n${r3dUrl()}` : ""}\n\nPer calcolare la rata che preferisce:\n${calcUrl()}\n\nIl preventivo è valido fino al ${fmt(sc)}. La richiamerò entro il ${fmt(ri)}; per qualsiasi domanda può scrivermi qui.\n\n${firma}`;
-    const m10 = (S.messaggio_10gg || `Gentile ${S.nome}, sono ${S.pres || "la segreteria"} dello {{calc.nome_esteso}}. Ha avuto modo di guardare il Suo percorso di cura? Se ha domande, anche sui tempi o sulla rata, sono qui per Lei.`).trim();
+    const m10 = (S.messaggio_10gg || `Gentile ${S.nome}, sono ${S.pres || "la segreteria"} {{calc.del_nome}}. Ha avuto modo di guardare il Suo percorso di cura? Se ha domande, anche sui tempi o sulla rata, sono qui per Lei.`).trim();
     $("msg10").value = `${m10}\n\nIl Suo riepilogo: ${linkPaziente}\nCalcolo della rata: ${calcUrl()}\n\nIl preventivo resta valido fino al ${fmt(sc)}.`;
     $("quando10").textContent = fmt(giorni(10));
     aggiornaWa(); $("out-link").hidden = false; render();

@@ -198,7 +198,8 @@ function render() {
       + `</p></div>`;
   } else {
     const m = minima(p), an = anticipoNecessario(fin, R, scegli);
-    html += `<div class="alert"><h3>Con ${eur(R)} al mese non ci si arriva</h3><p>Rata minima ${eur(m.rata)} in ${m.n} mesi.`
+    if (!m) html += `<div class="alert"><h3>${PRODOTTI[prod].nome}: nessuna durata offribile</h3><p>Per questo importo tutte le durate superano la soglia d'usura. Provare un altro prodotto dal menu o una soluzione con lo studio.</p></div>`;
+    else html += `<div class="alert"><h3>Con ${eur(R)} al mese non ci si arriva</h3><p>Rata minima ${eur(m.rata)} in ${m.n} mesi.`
       + (an ? ` Anticipo totale necessario circa ${eur(an.a + ant)}: ${an.p.righe.find(r => !r.usura && r.rata <= R + 0.005).n} rate con ${PRODOTTI[an.prod].breve}.` : "") + `</p></div>`;
   }
   const info = [];

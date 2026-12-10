@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rate serene Studio {{studio.nome_breve}}</title>
-<meta name="description" content="Simuli la rata mensile del suo piano di cura allo {{calc.nome_esteso}} di {{studio.citta}}: scelga quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento.">
+<meta name="description" content="Simuli la rata mensile del suo piano di cura {{calc.al_nome}} di {{studio.citta}}: scelga quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento.">
 <link rel="icon" href="/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
@@ -257,6 +257,8 @@ function render() {
   if (p.errore === "sopra") { res.innerHTML = `<div class="alert"><h3>Importo oltre il listino</h3><p>Per importi da finanziare oltre ${eur(p.max)} la segreteria le prepara una proposta su misura. Ci chiami: le spieghiamo tutte le possibilità.</p></div>`; return; }
   if (p.errore === "sotto") { res.innerHTML = `<div class="alert"><h3>Importo sotto il minimo finanziabile</h3><p>Per importi da dividere in rate sotto ${eur(p.min)} la segreteria le indica le possibilità di pagamento con lo studio.</p></div>`; return; }
   if (!R) { res.innerHTML = `<div class="alert"><p>Indichi la cifra mensile che le è comoda.</p></div>`; return; }
+  // tutte le durate oltre la soglia d'usura: il prodotto non si può offrire per questo importo
+  if (!minima(p)) { res.innerHTML = `<div class="alert"><h3>Rate non disponibili per questo importo</h3><p>Per questo importo la segreteria le indica le possibilità di pagamento con lo studio. Ci chiami: troviamo insieme la soluzione più comoda.</p></div>`; return; }
   const best = migliore(p, R);
   let html = "";
   const nota = ((p.chiave !== fin && prod !== "pagodil") ? `<p class="note">Calcolato sull'importo di tabella di ${eur(p.chiave)}.</p>` : "") + (p.ist ? `<p class="note">Comprende spese di istruttoria di ${eur(p.ist)}: importo finanziato ${eur(p.chiave + p.ist)}.</p>` : "");
