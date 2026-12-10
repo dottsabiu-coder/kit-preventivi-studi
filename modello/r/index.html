@@ -114,6 +114,9 @@ function mostra(S) {
   const fasi = (S.fasi || []).filter(f => f.titolo || f.testo);
   if (fasi.length) add("percorso", "Il percorso", `<h2>Il percorso</h2>${S.percorso_intro ? `<p>${esc(S.percorso_intro)}</p>` : ""}
     <ol class="steps">${fasi.map(f => `<li><h3>${esc(f.titolo)}</h3><p class="dim">${esc(f.testo)}</p></li>`).join("")}</ol>`);
+  const r3d = safe(S.r3d);
+  if (r3d) add("progetto3d", "Il progetto in 3D", `<h2>Il Suo progetto in 3D</h2><div class="card"><p>Abbiamo preparato la simulazione del risultato: può ruotarla e guardarla da ogni lato. Tocchi i numeri associati ai denti per vedere il trattamento che Le proponiamo su ciascuno.</p>
+    <a class="btn pri" href="${esc(r3d)}" target="_blank" rel="noopener noreferrer">◎&nbsp; Guardi il Suo progetto 3D</a></div>`);
   const calc = safe(S.calc);
   const voci = (S.voci || []).filter(v => v.descr || v.prezzo);
   const dettaglio = (voci.length ? `<h3>Le prestazioni del preventivo</h3><table>${voci.map(v => `<tr><td>${esc(v.descr)}${v.opz ? ` <span class="dim">(opzione ${esc(v.opz)})</span>` : ""}${(v.qta || 1) > 1 ? ` <span class="dim">× ${v.qta}</span>` : ""}</td><td class="n">${v.prezzo ? eur(v.prezzo * (v.qta || 1)) : ""}</td></tr>`).join("")}</table>` : "")

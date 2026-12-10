@@ -131,6 +131,7 @@ td input:hover, td input:focus { border-color: var(--gold); outline: none; backg
     <label>Presenta<input id="f-pres"></label>
     <label>N. preventivo {{gestionale}}<input id="f-prev"></label>
     <label>Telefono segreteria<input id="f-tel" inputmode="tel"></label>
+    <label>Progetto 3D · link Rendermed (facoltativo)<input id="f-r3d" type="url" inputmode="url" placeholder="https://…"></label>
     <label>Radiografia<input id="f-rx" type="file" accept="image/*"></label>
     <label>Scansione o foto<input id="f-scan" type="file" accept="image/*"></label>
   </div>
@@ -244,6 +245,8 @@ const DIDA = { rx: "Radiografia", scan: "Scansione intraorale" };
 
 function giorni(n) { const x = new Date(dataVisita); x.setDate(x.getDate() + n); return x; }
 function importoPrimo() { const o = S.opzioni.find(o => o.importo > 0); return o ? o.importo : null; }
+// link del progetto 3D (Rendermed): solo indirizzi https
+function r3dUrl() { try { const u = new URL(S.r3d || ""); return u.protocol === "https:" ? u.href : ""; } catch (e) { return ""; } }
 function calcUrl() { const i = importoPrimo(); return CALC + "/" + (i ? "?importo=" + i : ""); }
 function qrSvg(url) {
   if (typeof qrcode !== "function") return "<p>QR non disponibile</p>";
@@ -329,7 +332,7 @@ ${extra.join("")}
     <div style="display:grid;gap:2mm"><h3>Preferisce pagare a rate?</h3>
       <p>Inquadri il codice o tocchi il link: parta da quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento. Se preferisce, lo facciamo insieme in segreteria.</p>
       <p class="small">Le soluzioni rateali sono soggette all'approvazione dell'istituto. Condizioni ed esempi nella pagina del calcolatore; prima della firma la segreteria consegna il modulo SECCI.</p></div>
-    <div class="qrs"><div class="qr"><a href="${esc(calcUrl())}" target="_blank" rel="noopener">${qrSvg(calcUrl())}<span>Calcolatore della rata</span><span class="url">${esc(calcUrl().replace(/^https:\/\//, ""))}</span></a></div>${linkPaziente ? `<div class="qr"><a href="${esc(linkPaziente)}" target="_blank" rel="noopener">${qrSvg(linkPaziente)}<span>La Sua pagina personale</span><span class="url">Apri la pagina</span></a></div>` : ""}</div>
+    <div class="qrs"><div class="qr"><a href="${esc(calcUrl())}" target="_blank" rel="noopener">${qrSvg(calcUrl())}<span>Calcolatore della rata</span><span class="url">${esc(calcUrl().replace(/^https:\/\//, ""))}</span></a></div>${linkPaziente ? `<div class="qr"><a href="${esc(linkPaziente)}" target="_blank" rel="noopener">${qrSvg(linkPaziente)}<span>La Sua pagina personale</span><span class="url">Apri la pagina</span></a></div>` : ""}${r3dUrl() ? `<div class="qr"><a href="${esc(r3dUrl())}" target="_blank" rel="noopener">${qrSvg(r3dUrl())}<span>Il Suo progetto in 3D</span><span class="url">Apri il progetto</span></a></div>` : ""}</div>
   </div>
   <div class="valid"><h3>Validità e prossimi passi</h3>
     <p>Questo preventivo è valido <b>${VALIDITA} giorni</b>, fino al <b>${fmt(sc)}</b>.</p>
@@ -385,7 +388,7 @@ $("desk").addEventListener("click", e => {
 });
 
 // campi della barra
-const campi = { "f-nome": "nome", "f-clinico": "clinico", "f-pres": "pres", "f-prev": "prev", "f-tel": "tel" };
+const campi = { "f-nome": "nome", "f-clinico": "clinico", "f-pres": "pres", "f-prev": "prev", "f-tel": "tel", "f-r3d": "r3d" };
 function caricaCampi() { for (const [id, k] of Object.entries(campi)) $(id).value = S[k] || ""; $("f-data").valueAsDate = dataVisita; }
 for (const [id, k] of Object.entries(campi)) $(id).addEventListener("input", () => { S[k] = $(id).value.trim(); render(); });
 $("f-data").addEventListener("input", () => { if ($("f-data").value) { dataVisita = new Date($("f-data").value + "T12:00:00"); render(); } });
@@ -418,7 +421,7 @@ function foto() {
 img($("f-rx"), "rx"); img($("f-scan"), "scan");
 $("b-stampa").addEventListener("click", () => window.print());
 $("b-nuovo").addEventListener("click", () => {
-  S = { nome: "", clinico: S.clinico, pres: S.pres, prev: "", tel: S.tel, intro: "", quote: "", richiesta: "", visto: "", buona: "", problema: "", obiettivo: "",
+  S = { nome: "", clinico: S.clinico, pres: S.pres, prev: "", tel: S.tel, r3d: "", intro: "", quote: "", richiesta: "", visto: "", buona: "", problema: "", obiettivo: "",
     opzioni: [{ titolo: "", punti: [""], tempi: "", importo: null }, { titolo: "", punti: [""], tempi: "", importo: null }], nota_opzioni: "", percorso_intro: "",
     fasi: [{ titolo: "", testo: "" }], faq: Array.from({ length: 5 }, () => ({ domanda: "", risposta: "" })), messaggio_10gg: "", voci: [], note_staff: [] };
   $("f-prev-file").value = ""; $("stato-prev").textContent = "";
@@ -478,14 +481,14 @@ $("b-link").addEventListener("click", async () => {
     const sc = giorni(VALIDITA), ri = giorni(RICHIAMO);
     const foto = [];
     for (const k of ["rx", "scan"]) if (immagini[k]) foto.push({ src: await riduci(immagini[k].src, 1000, 0.75), cap: immagini[k].cap || "" });
-    const contenuto = { v: 1, ...S, note_staff: undefined, messaggio_10gg: undefined, immagini: foto, data: dataVisita.toISOString(), scadenza: sc.toISOString(), richiamo: ri.toISOString(), sconto: SCONTO, calc: calcUrl() };
+    const contenuto = { v: 1, ...S, note_staff: undefined, messaggio_10gg: undefined, immagini: foto, data: dataVisita.toISOString(), scadenza: sc.toISOString(), richiamo: ri.toISOString(), sconto: SCONTO, calc: calcUrl(), r3d: r3dUrl() || undefined };
     const c = await cifra(contenuto);
     const r = await fetch("/api/link", { method: "POST", headers: { "Content-Type": "application/json", "x-codice": $("f-codice").value }, body: JSON.stringify({ iv: c.iv, ct: c.ct, scade: sc.toISOString() }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.errore || "Errore " + r.status);
     linkPaziente = `${location.origin}/r/${j.id}#${c.key}`;
     const firma = S.pres ? `${S.pres}, {{calc.nome_esteso}}` : "{{calc.nome_esteso}}";
-    $("msg").value = `Gentile ${S.nome}, grazie per la visita.\n\nQui trova il riepilogo e il Suo percorso di cura:\n${linkPaziente}\n\nPer calcolare la rata che preferisce:\n${calcUrl()}\n\nIl preventivo è valido fino al ${fmt(sc)}. La richiamerò entro il ${fmt(ri)}; per qualsiasi domanda può scrivermi qui.\n\n${firma}`;
+    $("msg").value = `Gentile ${S.nome}, grazie per la visita.\n\nQui trova il riepilogo e il Suo percorso di cura:\n${linkPaziente}${r3dUrl() ? `\n\nIl Suo progetto in 3D:\n${r3dUrl()}` : ""}\n\nPer calcolare la rata che preferisce:\n${calcUrl()}\n\nIl preventivo è valido fino al ${fmt(sc)}. La richiamerò entro il ${fmt(ri)}; per qualsiasi domanda può scrivermi qui.\n\n${firma}`;
     const m10 = (S.messaggio_10gg || `Gentile ${S.nome}, sono ${S.pres || "la segreteria"} dello {{calc.nome_esteso}}. Ha avuto modo di guardare il Suo percorso di cura? Se ha domande, anche sui tempi o sulla rata, sono qui per Lei.`).trim();
     $("msg10").value = `${m10}\n\nIl Suo riepilogo: ${linkPaziente}\nCalcolo della rata: ${calcUrl()}\n\nIl preventivo resta valido fino al ${fmt(sc)}.`;
     $("quando10").textContent = fmt(giorni(10));
