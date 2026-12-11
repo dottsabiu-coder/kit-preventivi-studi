@@ -317,7 +317,8 @@ function render(d){
   if (calc.includes("{importo}")) calc = calc.replaceAll("{importo}", imp != null ? String(imp) : "");
   calc = safeUrl(calc);
   if (imp != null || calc){
-    add("rata", "Rata", el("section",{id:"rata",class:"wrap fade"}, head(t.s5), el("h2",null,t.s5),
+    const s5 = calc ? t.s5 : "Investimento";
+    add("rata", calc ? "Rata" : "Investimento", el("section",{id:"rata",class:"wrap fade"}, head(s5), el("h2",null,s5),
       el("div",{class:"card"},
         imp != null ? el("div",{class:"price"}, eur(imp), el("small",null,t.priceLbl+" · "+t.priceSub)) : null,
         calc ? el("p",{style:"margin:16px 0 18px;color:var(--ink-soft)"},t.rataText) : null,

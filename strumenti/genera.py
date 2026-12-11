@@ -71,7 +71,11 @@ def valori(cfg, D):
     pr = st.get('preposizioni', {}); art = (pr.get('del', art[0]), pr.get('al', art[1]))  # es. «della», «alla» per «Clinica»
     ne = f'{st["tipo"]} {st["nome_breve"]}'; sp = lambda a: a if a.endswith("'") else a + ' '
     calc = {'nome_esteso': ne, 'del_nome': sp(art[0]) + ne, 'al_nome': sp(art[1]) + ne, 'tipo_br': st['tipo'].replace(' ', '<br>'),
-            'indirizzo_url': re.sub(r'\s+', '+', st['indirizzo'].replace(',', '')), 'ultima_chiamata': pv['validita'] - 5}
+            'indirizzo_url': re.sub(r'\s+', '+', st['indirizzo'].replace(',', '')), 'ultima_chiamata': pv['validita'] - 5,
+            # calcolatore della rata: si spegne con "finanza": {"calcolatore": false} (es. finché mancano le tabelle vere)
+            'rate': f.get('calcolatore', True) is not False, 'tel': re.sub(r'[^\d+]', '', st['telefono'])}
+    calc['rimando_pagamento'] = 'al calcolatore della rata e alla segreteria' if calc['rate'] else 'alla segreteria'
+    calc['ricordo_10gg'] = 'Ricorda che può calcolare la rata e fare domande.' if calc['rate'] else 'Ricorda che può fare domande, anche sulle modalità di pagamento.'
     v = dict(cfg); v['calc'] = calc; v['colori'] = colori_completi(cfg['colori'])
     for a, b, nome in (('primario', '#ffffff', 'testo bianco sul colore principale'), ('primario_dark', '#171e2d', 'colore principale nel tema scuro')):
         if contrasto(v['colori'][a], b) < 4.5: print(f'ATTENZIONE: contrasto basso ({contrasto(v["colori"][a], b):.1f}:1) per {nome}: scurire o schiarire il colore')

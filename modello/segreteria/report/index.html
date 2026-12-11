@@ -197,7 +197,7 @@ td input:hover, td input:focus { border-color: var(--gold); outline: none; backg
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-const CALC = location.origin;
+const CALC = location.origin, RATE = {{calc.rate|js}}; // RATE false: calcolatore spento dalla configurazione
 const SCONTO = {{preventivo.sconto}}, VALIDITA = {{preventivo.validita}}, RICHIAMO = {{preventivo.richiamo}}; // giorni
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -232,7 +232,7 @@ const ESEMPIO = {
     { domanda: "Per quanto tempo resto senza dente?", risposta: "Durante la guarigione lo spazio resta come oggi. Se serve per l'estetica valutiamo insieme una soluzione provvisoria." },
     { domanda: "Quanto dura un impianto?", risposta: "Con una buona igiene a casa e i controlli periodici un impianto può durare molti anni. I controlli servono proprio a mantenerlo sano nel tempo." },
     { domanda: "Come devo pulire il nuovo dente?", risposta: "Come un dente naturale: spazzolino, filo o scovolino. In studio Le mostriamo come farlo bene." },
-    { domanda: "Posso pagare a rate?", risposta: "Sì. Con il calcolatore indicato nel report può partire da quanto è sereno pagare al mese. La segreteria La accompagna nella scelta e nella pratica." }
+    { domanda: "Posso pagare a rate?", risposta: RATE ? "Sì. Con il calcolatore indicato nel report può partire da quanto è sereno pagare al mese. La segreteria La accompagna nella scelta e nella pratica." : "La segreteria Le illustra le modalità di pagamento disponibili e La accompagna nella scelta e nella pratica." }
   ],
   messaggio_10gg: "Gentile Giulia, sono {{persone.presenta}} {{calc.del_nome}}. Ha avuto modo di guardare il Suo percorso? So che Le sta a cuore tornare a masticare bene senza pensieri sui costi: se vuole, possiamo rivedere insieme la rata più comoda per Lei. Per qualsiasi dubbio sono qui.",
   voci: [],
@@ -247,7 +247,7 @@ function giorni(n) { const x = new Date(dataVisita); x.setDate(x.getDate() + n);
 function importoPrimo() { const o = S.opzioni.find(o => o.importo > 0); return o ? o.importo : null; }
 // link del progetto 3D (Rendermed): solo indirizzi https
 function r3dUrl() { try { const u = new URL(S.r3d || ""); return u.protocol === "https:" ? u.href : ""; } catch (e) { return ""; } }
-function calcUrl() { const i = importoPrimo(); return CALC + "/" + (i ? "?importo=" + i : ""); }
+function calcUrl() { if (!RATE) return ""; const i = importoPrimo(); return CALC + "/" + (i ? "?importo=" + i : ""); }
 function qrSvg(url) {
   if (typeof qrcode !== "function") return "<p>QR non disponibile</p>";
   const q = qrcode(0, "M"); q.addData(url); q.make();
@@ -329,10 +329,11 @@ ${extra.join("")}
   <tbody>${S.opzioni.map((o, i) => `<tr><td>${L(i)} · <span data-tit="${i}">${esc(o.titolo)}</span></td><td class="num"><input inputmode="decimal" data-imp="${i}" value="${o.importo ?? ""}"><span class="eu"> €</span><span class="pp">${o.importo > 0 ? eur(o.importo) : ""}</span></td><td class="num">${o.importo > 0 ? eur(o.importo * (1 - SCONTO / 100)) : ""}</td></tr>`).join("")}</tbody></table>
   <p class="small">${S.voci.some(v => !v.opz) ? "Le voci «Comune» valgono per ogni opzione. " : ""}Preventivo n. ${esc(S.prev || "…")}.</p>
   <div class="pay">
-    <div style="display:grid;gap:2mm"><h3>Preferisce pagare a rate?</h3>
+    <div style="display:grid;gap:2mm">${RATE ? `<h3>Preferisce pagare a rate?</h3>
       <p>Inquadri il codice o tocchi il link: parta da quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento. Se preferisce, lo facciamo insieme in segreteria.</p>
-      <p class="small">Le soluzioni rateali sono soggette all'approvazione dell'istituto. Condizioni ed esempi nella pagina del calcolatore; prima della firma la segreteria consegna il modulo SECCI.</p></div>
-    <div class="qrs"><div class="qr"><a href="${esc(calcUrl())}" target="_blank" rel="noopener">${qrSvg(calcUrl())}<span>Calcolatore della rata</span><span class="url">${esc(calcUrl().replace(/^https:\/\//, ""))}</span></a></div>${linkPaziente ? `<div class="qr"><a href="${esc(linkPaziente)}" target="_blank" rel="noopener">${qrSvg(linkPaziente)}<span>La Sua pagina personale</span><span class="url">Apri la pagina</span></a></div>` : ""}${r3dUrl() ? `<div class="qr"><a href="${esc(r3dUrl())}" target="_blank" rel="noopener">${qrSvg(r3dUrl())}<span>Il Suo progetto in 3D</span><span class="url">Apri il progetto</span></a></div>` : ""}</div>
+      <p class="small">Le soluzioni rateali sono soggette all'approvazione dell'istituto. Condizioni ed esempi nella pagina del calcolatore; prima della firma la segreteria consegna il modulo SECCI.</p>` : `<h3>Modalità di pagamento</h3>
+      <p>La segreteria Le illustra le modalità di pagamento disponibili e La accompagna nella scelta.</p>`}</div>
+    <div class="qrs">${RATE ? `<div class="qr"><a href="${esc(calcUrl())}" target="_blank" rel="noopener">${qrSvg(calcUrl())}<span>Calcolatore della rata</span><span class="url">${esc(calcUrl().replace(/^https:\/\//, ""))}</span></a></div>` : ""}${linkPaziente ? `<div class="qr"><a href="${esc(linkPaziente)}" target="_blank" rel="noopener">${qrSvg(linkPaziente)}<span>La Sua pagina personale</span><span class="url">Apri la pagina</span></a></div>` : ""}${r3dUrl() ? `<div class="qr"><a href="${esc(r3dUrl())}" target="_blank" rel="noopener">${qrSvg(r3dUrl())}<span>Il Suo progetto in 3D</span><span class="url">Apri il progetto</span></a></div>` : ""}</div>
   </div>
   <div class="valid"><h3>Validità e prossimi passi</h3>
     <p>Questo preventivo è valido <b>${VALIDITA} giorni</b>, fino al <b>${fmt(sc)}</b>.</p>
@@ -488,9 +489,9 @@ $("b-link").addEventListener("click", async () => {
     if (!r.ok) throw new Error(j.errore || "Errore " + r.status);
     linkPaziente = `${location.origin}/r/${j.id}#${c.key}`;
     const firma = S.pres ? `${S.pres}, {{calc.nome_esteso}}` : "{{calc.nome_esteso}}";
-    $("msg").value = `Gentile ${S.nome}, grazie per la visita.\n\nQui trova il riepilogo e il Suo percorso di cura:\n${linkPaziente}${r3dUrl() ? `\n\nIl Suo progetto in 3D:\n${r3dUrl()}` : ""}\n\nPer calcolare la rata che preferisce:\n${calcUrl()}\n\nIl preventivo è valido fino al ${fmt(sc)}. La richiamerò entro il ${fmt(ri)}; per qualsiasi domanda può scrivermi qui.\n\n${firma}`;
+    $("msg").value = `Gentile ${S.nome}, grazie per la visita.\n\nQui trova il riepilogo e il Suo percorso di cura:\n${linkPaziente}${r3dUrl() ? `\n\nIl Suo progetto in 3D:\n${r3dUrl()}` : ""}${RATE ? `\n\nPer calcolare la rata che preferisce:\n${calcUrl()}` : ""}\n\nIl preventivo è valido fino al ${fmt(sc)}. La richiamerò entro il ${fmt(ri)}; per qualsiasi domanda può scrivermi qui.\n\n${firma}`;
     const m10 = (S.messaggio_10gg || `Gentile ${S.nome}, sono ${S.pres || "la segreteria"} {{calc.del_nome}}. Ha avuto modo di guardare il Suo percorso di cura? Se ha domande, anche sui tempi o sulla rata, sono qui per Lei.`).trim();
-    $("msg10").value = `${m10}\n\nIl Suo riepilogo: ${linkPaziente}\nCalcolo della rata: ${calcUrl()}\n\nIl preventivo resta valido fino al ${fmt(sc)}.`;
+    $("msg10").value = `${m10}\n\nIl Suo riepilogo: ${linkPaziente}${RATE ? `\nCalcolo della rata: ${calcUrl()}` : ""}\n\nIl preventivo resta valido fino al ${fmt(sc)}.`;
     $("quando10").textContent = fmt(giorni(10));
     aggiornaWa(); $("out-link").hidden = false; render();
     stato("stato-link", "Link pronto. Il QR della pagina personale ora è anche nel report.");

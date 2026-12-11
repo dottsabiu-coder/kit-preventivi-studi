@@ -28,6 +28,7 @@ Da compilare con lo studio prima di generare il sito. Tra parentesi la chiave di
 - [ ] Dilazione senza tabella (es. PagoDil), se c'è: nome, istituto, numero minimo e massimo di rate, carte accettate (`finanza.dilazione`)
 - [ ] Soglia tra «piccoli» e «grandi» importi (`finanza.soglia`)
 - [ ] Matrice delle regole carta × soglia (`finanza.regole`)
+- [ ] Se le tabelle vere non ci sono ancora: si pubblica con il calcolatore spento (`"finanza": {"calcolatore": false}`) e lo si accende quando arrivano
 - [ ] Totale dovuto degli esempi rappresentativi (dal SECCI) e approvazione dei testi pubblicitari da parte dell'istituto
 
 ## Account (intestati allo studio)

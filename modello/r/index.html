@@ -126,9 +126,9 @@ function mostra(S) {
     ${prezzi.length ? `<table>${op.map((o, i) => o.importo > 0 ? `<tr><td>${L(i)} · ${esc(o.titolo)}</td><td class="n">${eur(o.importo)}</td></tr>` : "").join("")}</table>
     <p class="dim">Pagando tutto in anticipo lo studio Le riconosce uno sconto del ${S.sconto || {{preventivo.sconto}}}%.${S.prev ? ` Dettaglio nel preventivo n. ${esc(S.prev)}.` : ""}</p>` : ""}
     ${dettaglio}
-    <h3>Preferisce pagare a rate?</h3><p>Parta da quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento.</p>
-    ${calc ? `<a class="btn pri" href="${calc}" target="_blank" rel="noopener">€&nbsp; Calcoli la Sua rata</a>` : ""}
-    <p class="dim" style="font-size:13px">Le soluzioni rateali sono soggette all'approvazione dell'istituto; prima della firma la segreteria consegna il modulo SECCI.</p></div>`);
+    ${calc ? `<h3>Preferisce pagare a rate?</h3><p>Parta da quanto è sereno pagare al mese e veda in quanti mesi completa il pagamento.</p>
+    <a class="btn pri" href="${calc}" target="_blank" rel="noopener">€&nbsp; Calcoli la Sua rata</a>
+    <p class="dim" style="font-size:13px">Le soluzioni rateali sono soggette all'approvazione dell'istituto; prima della firma la segreteria consegna il modulo SECCI.</p>` : `<h3>Modalità di pagamento</h3><p>La segreteria Le illustra le modalità di pagamento disponibili e La accompagna nella scelta.</p>`}</div>`);
   const faq = (S.faq || []).filter(f => f.domanda);
   if (faq.length) add("domande", "Domande frequenti", `<h2>Domande frequenti</h2>${faq.map(f => `<details><summary>${esc(f.domanda)}</summary><p>${esc(f.risposta)}</p></details>`).join("")}`);
   add("passi", "Prossimi passi", `<h2>Prossimi passi</h2><div class="card valid">

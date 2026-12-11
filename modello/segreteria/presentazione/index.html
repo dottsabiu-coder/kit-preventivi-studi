@@ -98,9 +98,11 @@ textarea.in-f{resize:vertical;min-height:90px;line-height:1.55}
     <div><label class="l">Email</label><input class="in-f" id="s-email"></div>
     <div><label class="l">Indirizzo</label><input class="in-f" id="s-indirizzo"></div>
   </div>
+  <div id="s-calc-box">
   <label class="l">Calcolatore rata (link predefinito)</label>
   <input class="in-f" id="s-calc">
   <p class="hint">Scriva <code>{importo}</code> dove va il numero: il sito del calcolatore lo riceve già compilato.</p>
+  </div>
   <div class="grid2">
     <div><label class="l">Scadenza link (giorni)</label><select class="in-f" id="s-giorni"></select></div>
     <div><label class="l">Forma di cortesia</label><select class="in-f" id="s-cortesia"><option value="lei">Lei</option><option value="tu">Tu</option></select></div>
@@ -122,11 +124,12 @@ const SLUG = "{{studio.slug}}";
 const K_SET = SLUG + "_pp_impostazioni", K_LIST = SLUG + "_pp_elenco", K_COD = SLUG + "_codice_ai", K_PREV = SLUG + "_pp_anteprima";
 const MAX_PAYLOAD = 4.0 * 1024 * 1024;
 const GIORNI = [7, 14, 30, 60];
+const RATE = {{calc.rate|js}}; // false: calcolatore spento dalla configurazione, nessun link alla rata
 const tel0 = {{studio.telefono|js}};
 const DEFAULT = {
   studio: {{calc.nome_esteso|js}}, clinico: {{persone.clinico|js}}, telefono: /^\[/.test(tel0) ? "" : tel0,
   whatsapp: "", email: "", indirizzo: {{studio.indirizzo|js}},
-  calcolatore_url: location.origin + "/?importo={importo}", giorni: Math.min({{preventivo.validita}}, 60), cortesia: "lei"
+  calcolatore_url: RATE ? location.origin + "/?importo={importo}" : "", giorni: Math.min({{preventivo.validita}}, 60), cortesia: "lei"
 };
 const VUOTO = { saluto: "", prima_visita: "", cosa_abbiamo_visto: "", piano_intro: "", fasi: [], benefici: [], faq: [], prossimi_passi: "", firma: "" };
 
@@ -303,7 +306,7 @@ function editor(id) {
 
   function pagina() {
     const imp = S.importo === "" || S.importo == null ? null : Number(String(S.importo).replace(/\./g, "").replace(",", "."));
-    let calc = (S.calcolatore_url || "").trim();
+    let calc = RATE ? (S.calcolatore_url || "").trim() : "";
     if (calc.includes("{importo}")) calc = calc.replaceAll("{importo}", Number.isFinite(imp) ? String(imp) : "");
     return {
       v: 1, nome: S.nome.trim(), contenuto: { ...S.contenuto, cortesia: S.cortesia },
@@ -385,10 +388,10 @@ function editor(id) {
         !c && err ? el("div", { class: "err" }, err) : "", !c && msg ? el("div", { class: "ok" }, msg) : ""),
 
       el("div", { class: "card" },
-        el("h2", null, el("span", { class: "n" }, "3"), " Progetto 3D, video e rata"),
+        el("h2", null, el("span", { class: "n" }, "3"), " Progetto 3D, video e " + (RATE ? "rata" : "totale")),
         el("div", { class: "grid2" },
           el("div", null, el("label", { class: "l" }, "Link progetto 3D (facoltativo)"), el("input", { class: "in-f", value: S.rendermed_url, placeholder: "https://…", oninput: e => { S.rendermed_url = e.target.value; } })),
-          el("div", null, el("label", { class: "l" }, "Link calcolatore rata"), el("input", { class: "in-f", value: S.calcolatore_url, oninput: e => { S.calcolatore_url = e.target.value; } }))),
+          RATE ? el("div", null, el("label", { class: "l" }, "Link calcolatore rata"), el("input", { class: "in-f", value: S.calcolatore_url, oninput: e => { S.calcolatore_url = e.target.value; } })) : ""),
         el("label", { class: "l" }, "Video sulle prestazioni"),
         S.video.map((v, i) => el("div", { class: "row", style: "margin-bottom:8px" },
           el("input", { class: "in-f", style: "flex:1;min-width:160px", placeholder: "Titolo (es. Come si inserisce un impianto)", value: v.titolo, oninput: e => { v.titolo = e.target.value; } }),
@@ -472,6 +475,7 @@ function apriImpostazioni() {
   $("s-calc").value = s.calcolatore_url; $("s-codice").value = codice();
   $("m-imp").hidden = false;
 }
+$("s-calc-box").hidden = !RATE;
 $("b-imp").addEventListener("click", apriImpostazioni);
 $("s-annulla").addEventListener("click", () => { $("m-imp").hidden = true; });
 $("m-imp").addEventListener("click", e => { if (e.target.id === "m-imp") $("m-imp").hidden = true; });

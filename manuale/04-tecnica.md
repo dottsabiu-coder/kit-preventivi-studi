@@ -58,6 +58,8 @@
 3. copia `modello/` sostituendo i segnaposti `{{…}}` (`{{x|js}}` per le stringhe JavaScript). Si ferma se ne resta uno non risolto;
 4. scrive `dati.js` e `contributi.js`, li verifica, scrive la tabella CSV interna in `<uscita>/../interno/`.
 
+**Calcolatore spento.** Con `"finanza": {"calcolatore": false}` (ad esempio finché lo studio non ha consegnato le tabelle vere) il sito resta completo ma senza rata: la landing `/` e il calcolatore della segreteria mostrano solo un avviso con il telefono o i link alle altre pagine; report stampato, messaggi WhatsApp, pagine `/r/` e `/p/` e presentazione non contengono link né QR del calcolatore; i testi dell'AI rimandano alla segreteria per il pagamento. I listini restano obbligatori (anche provvisori) perché il generatore li verifica. Per riaccenderlo: togliere la voce (o metterla a `true`), rigenerare, pubblicare.
+
 Garanzia di non regressione: generato con la configurazione di Siragusa, il modello riproduce **byte per byte** il sito in produzione (dati.js escluso, che decodifica agli stessi valori con lo stesso codice di controllo).
 
 ## Test
@@ -67,6 +69,7 @@ Garanzia di non regressione: generato con la configurazione di Siragusa, il mode
 | `node strumenti/test/e2e.js <sito> <cartella>` | Report, AI simulata, codice errato, link cifrato, pagina del paziente a 390 px, chiave errata, id inesistente, landing con importo. Con `FOTO=<cartella con rx-test.jpg e foto-test.jpg>` prova anche le immagini. |
 | `node strumenti/test/preventivo.js <sito> <cartella>` | Lettura del preventivo simulata, voci nel prospetto, totali con voci comuni, impaginazione con 6 e 20 voci, link senza allegati. |
 | `node strumenti/test/presentazione.js <sito> <cartella>` | Presentazione del piano di cura: materiali, AI simulata, link cifrato, pagina `/p/` a 390 px. |
+| `node strumenti/test/calcolatore-spento.js <sito> <cartella>` | Solo per gli studi con `"finanza": {"calcolatore": false}`: landing e calcolatore della segreteria mostrano solo l'avviso; report, messaggi, `/r/`, presentazione e `/p/` senza link né QR della rata. Per questi studi `regole.js`, `e2e.js` e `presentazione.js` si fermano dove cercano il calcolatore: è atteso. |
 | `node strumenti/test/test-api.mjs <sito>` | Funzioni del server con l'API simulata (serve `npm install` nella cartella del sito). |
 | `node strumenti/test/regole.js <sito> <cartella>` | Le quattro combinazioni carta × soglia sui due calcolatori e il menu dei prodotti. |
 

@@ -56,7 +56,7 @@ CAMPI
 - piano_intro: 2-3 frasi: la logica del percorso e come risponde ai suoi obiettivi. Se il preventivo ha alternative, nominale brevemente.
 - fasi: da 2 a 6 fasi logiche (es. igiene e cure preliminari, chirurgia, protesi), non ogni singola voce. titolo breve; cosa_facciamo 2-4 frasi; perche 1-2 frasi che collegano la fase all'obiettivo del paziente; durata solo se presente nei materiali, altrimenti "".
 - benefici: 3-5 benefici concreti per la vita quotidiana, senza promesse.
-- faq: da 3 a 5, prima quelle emerse davvero in visita (dolore, tempi, costo, provvisori, estetica…), risposte di 2-4 frasi. Per il pagamento rimanda al calcolatore della rata e alla segreteria, senza cifre.
+- faq: da 3 a 5, prima quelle emerse davvero in visita (dolore, tempi, costo, provvisori, estetica…), risposte di 2-4 frasi. Per il pagamento rimanda {{calc.rimando_pagamento}}, senza cifre.
 - prossimi_passi: cosa fare ora: come confermare e cosa succede al primo appuntamento.
 - firma: firma del clinico e del team.
 - note_per_il_clinico: punti da verificare prima dell'invio: discrepanze, dati mancanti, reperti non confermati. Non visibili al paziente.`;

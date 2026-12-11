@@ -66,8 +66,8 @@ Campi:
 - opzioni: almeno 2 opzioni, se gli appunti le contengono (massimo 3). Per ciascuna: titolo breve, 2-3 punti (cosa comporta, vantaggi e limiti), tempi indicativi.
 - nota_opzioni: 1 frase che ricorda al paziente che la scelta è sua e che può fare domande.
 - percorso_intro e fasi: il percorso dell'opzione consigliata dal clinico (o della prima), da 3 a 6 fasi con titolo e 1-2 frasi.
-- faq: esattamente 5 domande che questo paziente probabilmente farà su questo piano (dolore, tempi, cura a casa, durata del risultato, alternative, pagamento). Risposte di 2-3 frasi. Per il pagamento rimanda al calcolatore della rata e alla segreteria, senza cifre.
-- messaggio_10gg: messaggio WhatsApp di 3-5 frasi che chi ha presentato il preventivo invia 10 giorni dopo, se il paziente non ha ancora deciso. Tono gentile e mai insistente. Riprendi un desiderio o una preoccupazione che il paziente ha espresso. Ricorda che può calcolare la rata e fare domande. Inizia con «Gentile» e il nome, firma con il nome di chi presenta (lo ricevi nel messaggio). Niente link, niente cifre e niente date: li aggiunge il sistema.
+- faq: esattamente 5 domande che questo paziente probabilmente farà su questo piano (dolore, tempi, cura a casa, durata del risultato, alternative, pagamento). Risposte di 2-3 frasi. Per il pagamento rimanda {{calc.rimando_pagamento}}, senza cifre.
+- messaggio_10gg: messaggio WhatsApp di 3-5 frasi che chi ha presentato il preventivo invia 10 giorni dopo, se il paziente non ha ancora deciso. Tono gentile e mai insistente. Riprendi un desiderio o una preoccupazione che il paziente ha espresso. {{calc.ricordo_10gg}} Inizia con «Gentile» e il nome, firma con il nome di chi presenta (lo ricevi nel messaggio). Niente link, niente cifre e niente date: li aggiunge il sistema.
 - note_staff: punti da verificare prima di consegnare il report. Non sono visibili al paziente.`;
 
 // Modo "voci": legge il preventivo (PDF o foto) e ne estrae le voci. Il file non viene salvato.
