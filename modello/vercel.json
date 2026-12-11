@@ -1,16 +1,23 @@
 {
   "functions": {
     "api/report.js": { "maxDuration": 300 },
-    "api/link.js": { "maxDuration": 30 }
+    "api/link.js": { "maxDuration": 30 },
+    "api/pagina.js": { "maxDuration": 300 }
   },
   "rewrites": [
-    { "source": "/r/:id", "destination": "/r/index.html" }
+    { "source": "/r/:id", "destination": "/r/index.html" },
+    { "source": "/p/:id", "destination": "/p/index.html" }
   ],
   "headers": [
     { "source": "/{{segreteria}}/(.*)", "headers": [
       { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
       { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/r/(.*)", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Cache-Control", "value": "private, no-store" } ] },
+    { "source": "/p/(.*)", "headers": [
       { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
       { "key": "Referrer-Policy", "value": "no-referrer" },
       { "key": "X-Frame-Options", "value": "DENY" },

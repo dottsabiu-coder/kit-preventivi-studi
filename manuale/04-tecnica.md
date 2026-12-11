@@ -10,7 +10,10 @@
 | `/segreteria-xxxxxxxx/contributi.js` | Staff | Contributi dello studio, caricati solo dalla segreteria. |
 | `/segreteria-xxxxxxxx/report/` | Staff | Generatore del report A4: appunti → AI, preventivo → voci, immagini, QR, link WhatsApp, messaggio dei 10 giorni, promemoria .ics. |
 | `/segreteria-xxxxxxxx/report/flusso.html` | Staff | Flusso dopo la prima visita, A4 orizzontale da stampare. |
+| `/segreteria-xxxxxxxx/presentazione/` | Staff | Presentazione del piano di cura (stesso schema della Sabiu Clinical Suite, senza gestionale collegato): materiali della prima visita (preventivo PDF/foto/testo, trascrizione o appunti, RX, report di analisi) → AI → revisione → link `/p/`. Elenco, bozze e impostazioni restano nel browser della segreteria; i materiali non vengono salvati. |
 | `/r/<id>#<chiave>` | Paziente | Pagina personale: decifra il report nel browser, mostra percorso, immagini con zoom, investimento, FAQ, prossimi passi. Tema scuro automatico. |
+| `/p/<id>#<chiave>` | Paziente | Pagina personale nello stile della Clinical Suite: saluto, quello che ci siamo detti, cosa abbiamo visto con RX e zoom, percorso a fasi con «Perché Le serve», 3D, video YouTube/Vimeo, investimento e rata, domande, prossimi passi, barra Chiami / Ci scriva. Cifrata come `/r/`. `#anteprima` mostra l'anteprima salvata nel browser della segreteria. |
+| `/api/pagina` | Staff (con codice) | Claude: testi della pagina `/p/` dai materiali (testo, PDF, immagini), con schema JSON e note per il clinico. Limite di Vercel: 4,5 MB per richiesta. |
 | `/api/report` | Staff (con codice) | Claude: modo «appunti» (testi del report, 5 FAQ, messaggio dei 10 giorni) e modo «voci» (lettura del preventivo PDF o foto). Output con schema JSON. |
 | `/api/link` | Staff (POST con codice) / paziente (GET) | Salva e legge il report cifrato in Vercel Blob privato, con scadenza (`ttlDays`). |
 
@@ -22,7 +25,7 @@
 | `REPORT_ACCESS_CODE` | Codice casuale (es. `SMALTO-1234-ABCD`), variabile *sensitive*; la segreteria lo inserisce una volta nel report e il browser lo ricorda |
 | `BLOB_READ_WRITE_TOKEN` | Creato da Vercel quando si collega un archivio Blob **privato** al progetto |
 
-`vercel.json` imposta: durata massima delle funzioni (report 300 s, link 30 s), riscrittura di `/r/:id`, intestazioni `noindex` e `no-store` su segreteria e `/r/`.
+`vercel.json` imposta: durata massima delle funzioni (report e pagina 300 s, link 30 s), riscrittura di `/r/:id` e `/p/:id`, intestazioni `noindex` e `no-store` su segreteria, `/r/` e `/p/`.
 
 ## Cifratura dei link
 
@@ -63,6 +66,7 @@ Garanzia di non regressione: generato con la configurazione di Siragusa, il mode
 |---|---|
 | `node strumenti/test/e2e.js <sito> <cartella>` | Report, AI simulata, codice errato, link cifrato, pagina del paziente a 390 px, chiave errata, id inesistente, landing con importo. Con `FOTO=<cartella con rx-test.jpg e foto-test.jpg>` prova anche le immagini. |
 | `node strumenti/test/preventivo.js <sito> <cartella>` | Lettura del preventivo simulata, voci nel prospetto, totali con voci comuni, impaginazione con 6 e 20 voci, link senza allegati. |
+| `node strumenti/test/presentazione.js <sito> <cartella>` | Presentazione del piano di cura: materiali, AI simulata, link cifrato, pagina `/p/` a 390 px. |
 | `node strumenti/test/test-api.mjs <sito>` | Funzioni del server con l'API simulata (serve `npm install` nella cartella del sito). |
 | `node strumenti/test/regole.js <sito> <cartella>` | Le quattro combinazioni carta × soglia sui due calcolatori e il menu dei prodotti. |
 

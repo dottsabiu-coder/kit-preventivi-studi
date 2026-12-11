@@ -22,3 +22,14 @@ console.log("user msg:", sent.body.messages[0].content.slice(0, 80).replace(/\n/
 globalThis.fetch = async () => new Response(JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "x" } }), { status: 429, headers: { "content-type": "application/json", "x-should-retry": "false" } });
 console.log("429:", (await call(handler, { method: "POST", headers: { "x-codice": "abc" }, body: { appunti: "x".repeat(60) } })).body);
 console.log("link GET id non valido:", (await call(link, { method: "GET", query: { id: "../x" } })).code, "POST senza codice:", (await call(link, { method: "POST", body: {} })).code, "POST contenuto errato:", (await call(link, { method: "POST", headers: { "x-codice": "abc" }, body: { iv: 1 } })).code);
+// presentazione del piano di cura (api/pagina.js)
+const { default: pagina } = await import(pathToFileURL(SITO + "/api/pagina.js"));
+const fintoP = { saluto: "s", prima_visita: "p", cosa_abbiamo_visto: "c", piano_intro: "i", fasi: Array.from({ length: 8 }, (_, i) => ({ titolo: "f" + i, cosa_facciamo: "x", perche: "y", durata: "" })), benefici: ["b"], faq: Array.from({ length: 7 }, (_, i) => ({ domanda: "d" + i, risposta: "r" })), prossimi_passi: "pp", firma: "f", importo_totale: 2900, note_per_il_clinico: ["n"] };
+globalThis.fetch = async (url, init) => { sent = { url: String(url), headers: init.headers, body: JSON.parse(init.body) };
+  return new Response(JSON.stringify({ id: "msg_2", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(fintoP) }], usage: { input_tokens: 1, output_tokens: 1 } }), { status: 200, headers: { "content-type": "application/json" } }); };
+console.log("pagina senza codice:", (await call(pagina, { method: "POST", body: {} })).code);
+console.log("pagina senza visita:", (await call(pagina, { method: "POST", headers: { "x-codice": "abc" }, body: { nome: "Giulia", materiali: [{ tag: "piano", testo: "A 2900" }] } })).body);
+console.log("pagina file errato:", (await call(pagina, { method: "POST", headers: { "x-codice": "abc" }, body: { nome: "Giulia", materiali: [{ tag: "piano", file: { media_type: "text/html", data: "x" } }, { tag: "visita", testo: "t" }] } })).body);
+const okp = await call(pagina, { method: "POST", headers: { "x-codice": "abc" }, body: { nome: "Giulia", cortesia: "tu", materiali: [{ tag: "piano", testo: "A: impianto 2900" }, { tag: "visita", testo: "Mastica da un lato." }, { tag: "rx", file: { media_type: "image/jpeg", data: "A".repeat(200) } }], note: "teme il dolore" } });
+console.log("pagina ok:", okp.code, "fasi", okp.body.dati.fasi.length, "faq", okp.body.dati.faq.length, "importo", okp.body.dati.importo_totale);
+console.log("pagina richiesta:", JSON.stringify({ model: sent.body.model, fmt: sent.body.output_config.format.type, blocchi: sent.body.messages[0].content.map(b => b.type).join(","), tu: sent.body.system.includes("Dai del TU") }));

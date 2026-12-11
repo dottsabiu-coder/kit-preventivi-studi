@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Presentazione piano di cura · {{calc.nome_esteso}}</title>
+<link rel="icon" href="/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Stesso schema della «Presentazione piano di cura» della Sabiu Clinical Suite, senza gestionale collegato */
+:root{--bg:#f8fafb;--card:#fff;--field:#f4f7f6;--line:#e2e8ee;--em:{{colori.primario}};--emd:{{colori.primario_scuro}};--eml:{{colori.tinta}};--ink:#0f1923;--mut:#64748b;--dim:#94a3b8;--red:#dc2626;--amber:#b45309;--amberl:#fef3c7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+.topbar{background:#0f1923;color:#fff}
+.topbar .in{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar img{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+.topbar h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:22px}
+.topbar .sp{flex:1}
+.topbar a,.topbar button.link{color:#cfe3f1;background:none;border:0;font-size:13px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:24px;height:24px;border-radius:50%;background:var(--em);color:#fff;display:inline-grid;place-items:center;font-size:12px}
+.card .sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+label.l{display:block;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 5px}
+.in-f{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;outline:none}
+.in-f:focus{border-color:var(--em);background:#fff}
+textarea.in-f{resize:vertical;min-height:90px;line-height:1.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.btn{border:0;border-radius:9px;text-decoration:none;padding:10px 16px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--em);color:#fff}.btn.pri:hover{background:var(--emd)}
+.btn.dark{background:#0f1923;color:#fff}
+.btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:#fef2f2;border:1.5px solid #fecaca;color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn.plain{background:none;color:var(--emd);padding:6px 0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--dim);margin-top:4px}
+.warn{background:var(--amberl);color:var(--amber);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:8px}
+.err{background:#fef2f2;color:var(--red);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:10px}
+.ok{background:var(--eml);color:var(--emd);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;background:var(--field)}
+.drop.has{border-style:solid;border-color:var(--em);background:#fff}
+.drop .t{font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#475569}
+.tag.req{background:#fee2e2;color:#b91c1c}
+.tag.okk,.tag.pub{background:var(--eml);color:var(--emd)}
+.tag.bozza{background:#e2e8f0;color:#475569}.tag.rev{background:#fee2e2;color:#b91c1c}
+.list .item{display:grid;grid-template-columns:1.2fr 1fr 1.4fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+@media(max-width:760px){.list .item{grid-template-columns:1fr}}
+.name{font-weight:700;font-size:15px}
+.meta{color:var(--mut);font-size:12px}
+.fase{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:#fcfdfd}
+.notes{background:var(--amberl);border:1px solid #fde68a;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.notes h3{font-size:14px;color:var(--amber);margin-bottom:6px}
+.notes li{margin-left:18px;color:#78350f;font-size:13px}
+.linkbox{background:#0f1923;color:#cfe3f1;border-radius:10px;padding:12px 14px;font-family:'DM Mono',monospace;font-size:13px;word-break:break-all}
+.modal{position:fixed;inset:0;background:rgba(15,25,35,.5);display:grid;place-items:center;z-index:40;padding:20px}
+.modal[hidden]{display:none}
+.modal .box{background:#fff;border-radius:16px;padding:24px;max-width:620px;width:100%;max-height:90vh;overflow:auto}
+.thumb{max-height:120px;border-radius:8px;display:block;margin-top:8px}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;display:inline-block}
+@keyframes s{to{transform:rotate(360deg)}}
+.meter{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.meter div{height:100%;background:var(--em)}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px}
+.check input{margin-top:4px;width:16px;height:16px;accent-color:var(--em)}
+.sticky{position:sticky;bottom:0;background:rgba(248,250,251,.95);backdrop-filter:blur(6px);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <img src="/logo.png" alt=""><h1>Presentazione piano di cura</h1><span class="sp"></span>
+  <a href="../report/">Report del preventivo</a>
+  <a href="../">Calcolatore</a>
+  <button class="link" id="b-imp">Impostazioni</button>
+</div></div>
+<div class="wrap" id="main"></div>
+
+<div class="modal" id="m-imp" hidden><div class="box">
+  <h2 style="font-size:18px;margin-bottom:4px">Impostazioni</h2>
+  <p class="meta" style="margin-bottom:6px">Valori predefiniti per le nuove presentazioni, salvati su questo computer. I contatti compaiono nella barra in basso della pagina del paziente.</p>
+  <label class="l">Codice di accesso AI</label>
+  <input class="in-f" id="s-codice" type="password" autocomplete="off">
+  <p class="hint">Lo stesso del report del preventivo. Serve per scrivere i testi con l'AI e per creare i link.</p>
+  <div class="grid2">
+    <div><label class="l">Nome dello studio</label><input class="in-f" id="s-studio"></div>
+    <div><label class="l">Clinico (firma predefinita)</label><input class="in-f" id="s-clinico"></div>
+    <div><label class="l">Telefono</label><input class="in-f" id="s-telefono"></div>
+    <div><label class="l">WhatsApp (numero)</label><input class="in-f" id="s-whatsapp" placeholder="+39 3…"></div>
+    <div><label class="l">Email</label><input class="in-f" id="s-email"></div>
+    <div><label class="l">Indirizzo</label><input class="in-f" id="s-indirizzo"></div>
+  </div>
+  <label class="l">Calcolatore rata (link predefinito)</label>
+  <input class="in-f" id="s-calc">
+  <p class="hint">Scriva <code>{importo}</code> dove va il numero: il sito del calcolatore lo riceve già compilato.</p>
+  <div class="grid2">
+    <div><label class="l">Scadenza link (giorni)</label><select class="in-f" id="s-giorni"></select></div>
+    <div><label class="l">Forma di cortesia</label><select class="in-f" id="s-cortesia"><option value="lei">Lei</option><option value="tu">Tu</option></select></div>
+  </div>
+  <div class="row" style="margin-top:20px;justify-content:flex-end">
+    <button class="btn sec" id="s-annulla">Annulla</button><button class="btn pri" id="s-salva">Salva</button>
+  </div>
+</div></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// Presentazione del piano di cura al paziente (schema della Sabiu Clinical Suite).
+// La segreteria carica i materiali → l'AI scrive i testi (/api/pagina) → il clinico
+// rivede → il browser cifra la pagina e /api/link conserva solo il testo cifrato.
+// Il link /p/<id>#<chiave> scade da solo. Nessun gestionale collegato, nessun database:
+// l'elenco delle presentazioni resta su questo computer. I materiali non vengono salvati.
+// ══════════════════════════════════════════════════════════════════
+const SLUG = "{{studio.slug}}";
+const K_SET = SLUG + "_pp_impostazioni", K_LIST = SLUG + "_pp_elenco", K_COD = SLUG + "_codice_ai", K_PREV = SLUG + "_pp_anteprima";
+const MAX_PAYLOAD = 4.0 * 1024 * 1024;
+const GIORNI = [7, 14, 30, 60];
+const tel0 = {{studio.telefono|js}};
+const DEFAULT = {
+  studio: {{calc.nome_esteso|js}}, clinico: {{persone.clinico|js}}, telefono: /^\[/.test(tel0) ? "" : tel0,
+  whatsapp: "", email: "", indirizzo: {{studio.indirizzo|js}},
+  calcolatore_url: location.origin + "/?importo={importo}", giorni: Math.min({{preventivo.validita}}, 60), cortesia: "lei"
+};
+const VUOTO = { saluto: "", prima_visita: "", cosa_abbiamo_visto: "", piano_intro: "", fasi: [], benefici: [], faq: [], prossimi_passi: "", firma: "" };
+
+const $ = id => document.getElementById(id);
+const leggi = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? d; } catch (e) { return d; } };
+const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const impostazioni = () => ({ ...DEFAULT, ...leggi(K_SET, {}) });
+const codice = () => { try { return localStorage.getItem(K_COD) || ""; } catch (e) { return ""; } };
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB";
+const fmtData = d => d ? new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const fmtLungo = d => new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+const euro = n => n == null || n === "" ? "" : Number(n).toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" });
+
+// elementi DOM senza innerHTML con i dati
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "value") n.value = v;
+    else if (k === "checked" || k === "disabled" || k === "hidden") n[k] = !!v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false && c !== "") n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+async function copia(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { window.prompt("Copi il testo:", t); return false; } }
+
+// ── file → materiali per l'AI ──
+const dataUrl = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(f); });
+function riduci(file, max = 1600, q = 0.82) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); ok(c.toDataURL("image/jpeg", q));
+    };
+    img.onerror = () => ko(new Error("Immagine non leggibile: usi JPG o PNG."));
+    img.src = URL.createObjectURL(file);
+  });
+}
+async function preparaFile(file) {
+  const nome = file.name.toLowerCase(), tipo = file.type || "";
+  if (tipo === "application/pdf" || nome.endsWith(".pdf")) {
+    const d = (await dataUrl(file)).split(",")[1];
+    return { kind: "PDF", name: file.name, bytes: d.length, file: { media_type: "application/pdf", data: d } };
+  }
+  if (tipo.startsWith("image/") || /\.(jpe?g|png|webp)$/.test(nome)) {
+    const u = await riduci(file);
+    return { kind: "Immagine", name: file.name, bytes: u.length, preview: u, file: { media_type: "image/jpeg", data: u.split(",")[1] } };
+  }
+  if (/\.(docx?|pages|odt)$/.test(nome)) throw new Error("File Word: lo salvi in PDF oppure incolli il testo qui sotto.");
+  const t = (await file.text()).trim();
+  return { kind: "Testo", name: file.name, bytes: t.length, testo: t };
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ELENCO (solo su questo computer)
+// ══════════════════════════════════════════════════════════════════
+function messaggio(p) {
+  const lei = (p.cortesia || "lei") !== "tu", scad = p.scade_il ? fmtLungo(p.scade_il) : null, st = p.studio || DEFAULT.studio;
+  return lei
+    ? `Gentile ${p.nome}, come promesso Le inviamo la pagina con il riepilogo della visita e il Suo piano di cura:\n${p.link}\n\nLa pagina è personale${scad ? ` e resta attiva fino al ${scad}` : ""}. Per qualsiasi domanda siamo a Sua disposizione.\n${st}`
+    : `Ciao ${p.nome}, come promesso ti inviamo la pagina con il riepilogo della visita e il tuo piano di cura:\n${p.link}\n\nLa pagina è personale${scad ? ` e resta attiva fino al ${scad}` : ""}. Per qualsiasi domanda siamo qui.\n${st}`;
+}
+function elenco(flash) {
+  const rows = leggi(K_LIST, []);
+  const stato = r => {
+    if (r.stato !== "pubblicata") return el("span", { class: "tag bozza" }, "Bozza");
+    if (r.scade_il && new Date(r.scade_il) < new Date()) return el("span", { class: "tag rev" }, "Scaduta");
+    return el("span", { class: "tag pub" }, "Inviabile");
+  };
+  const elimina = r => {
+    if (!confirm(`Eliminare la presentazione di ${r.nome} da questo computer? Un link già inviato resta attivo fino alla scadenza.`)) return;
+    scrivi(K_LIST, leggi(K_LIST, []).filter(x => x.id !== r.id)); elenco();
+  };
+  $("main").replaceChildren(
+    el("div", { class: "row", style: "justify-content:space-between;margin-bottom:16px" },
+      el("div", null, el("h2", { style: "font-family:'DM Serif Display',serif;font-weight:400;font-size:28px" }, "Presentazioni piano di cura"),
+        el("p", { class: "meta" }, "Pagine personali da inviare al paziente dopo la prima visita.")),
+      el("button", { class: "btn pri", id: "b-nuova", onclick: () => editor(null) }, "＋ Nuova presentazione")),
+    flash ? el("div", { class: "ok", style: "margin:0 0 12px" }, flash) : "",
+    !codice() ? el("div", { class: "warn", style: "margin:0 0 12px" }, "Inserisca il codice di accesso in Impostazioni: senza codice l'AI e i link non funzionano.") : "",
+    el("div", { class: "card list" },
+      rows.length ? rows.map(r => el("div", { class: "item" },
+        el("div", null, el("div", { class: "name" }, r.nome), el("div", { class: "meta" }, `${r.clinico || "—"} · creata il ${fmtData(r.creata)}`)),
+        el("div", null, stato(r), r.stato === "pubblicata" && r.scade_il ? el("div", { class: "meta", style: "margin-top:4px" }, "scade il " + fmtData(r.scade_il)) : ""),
+        el("div", { class: "meta" }, r.stato === "pubblicata" ? `Inviata il ${fmtData(r.pubblicata_il)}. Richiamare entro il ${fmtData(new Date(new Date(r.pubblicata_il).getTime() + {{preventivo.richiamo}} * 864e5))}.` : "Non ancora pubblicata"),
+        el("div", { class: "row" },
+          el("button", { class: "btn sec sm", onclick: () => editor(r.id) }, "Apri"),
+          r.stato === "pubblicata" ? el("button", { class: "btn sec sm", onclick: async () => { await copia(messaggio(r)); elenco("Messaggio con link copiato."); } }, "Copia messaggio") : "",
+          el("button", { class: "btn danger sm", onclick: () => elimina(r) }, "Elimina"))
+      )) : el("p", { class: "meta" }, "Nessuna presentazione. Crei la prima con «Nuova presentazione».")),
+    el("p", { class: "hint" }, "L'elenco resta solo su questo computer, insieme ai testi rivisti; i materiali della visita non vengono salvati. Il server conserva solo la pagina cifrata, che si cancella da sola alla scadenza. Le aperture del paziente non vengono registrate: richiami comunque entro la data indicata."));
+}
+
+// ══════════════════════════════════════════════════════════════════
+// EDITOR
+// ══════════════════════════════════════════════════════════════════
+function editor(id) {
+  const set = impostazioni();
+  const salvata = id ? leggi(K_LIST, []).find(r => r.id === id) : null;
+  const S = salvata ? JSON.parse(JSON.stringify(salvata)) : {
+    id: crypto.randomUUID(), creata: new Date().toISOString(), stato: "bozza",
+    nome: "", clinico: set.clinico, cortesia: set.cortesia, contenuto: null,
+    rendermed_url: "", video: [{ titolo: "", url: "" }], calcolatore_url: set.calcolatore_url,
+    importo: "", mostra_importo: true, mostra_rx: true, rx: null, giorni: set.giorni, consenso: false
+  };
+  const mat = { piano: null, visita: null, rx: null, analisi: null };
+  let note = "", noteClinico = [], busy = "", msg = "", err = "";
+  const box = $("main");
+
+  const peso = () => Object.values(mat).reduce((a, m) => a + (m ? m.bytes || 0 : 0), 0);
+  const salvaLocale = () => {
+    const rows = leggi(K_LIST, []).filter(r => r.id !== S.id);
+    if (!scrivi(K_LIST, [S, ...rows])) throw new Error("Memoria del browser piena: elimini qualche presentazione vecchia.");
+  };
+
+  function materiale(chiave, titolo, descr, obbl, accept, soloImg) {
+    const m = mat[chiave], has = m && (m.file || m.testo?.trim());
+    const inp = el("input", { type: "file", accept, hidden: true, onchange: async e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try { const p = await preparaFile(f); if (soloImg && p.kind !== "Immagine") throw new Error("Qui serve un'immagine (JPG o PNG)."); mat[chiave] = p; if (chiave === "rx") S.rx = await riduci(f, 1400, 0.8); err = ""; }
+      catch (x) { err = x.message; }
+      disegna();
+    } });
+    return el("div", { class: "drop" + (has ? " has" : "") },
+      el("div", { class: "t" }, el("span", null, titolo + " ", el("span", { class: "tag" + (obbl ? " req" : "") }, obbl ? "obbligatorio" : "facoltativo")), has ? el("span", { class: "tag okk" }, "✓ pronto") : ""),
+      el("p", { class: "hint", style: "margin:0 0 8px" }, descr),
+      el("div", { class: "row" },
+        el("button", { class: "btn sec sm", onclick: () => inp.click() }, "Carica file"), inp,
+        m?.name ? el("span", { class: "meta" }, `${m.kind}: ${m.name} · ${kb(m.bytes)}`) : "",
+        has ? el("button", { class: "btn sm", style: "background:none;color:var(--red)", onclick: () => { mat[chiave] = null; if (chiave === "rx") S.rx = null; disegna(); } }, "rimuovi") : ""),
+      m?.preview ? el("img", { class: "thumb", src: m.preview, alt: "" }) : "",
+      !soloImg && !m?.name ? el("textarea", { class: "in-f", style: "margin-top:8px;min-height:70px", placeholder: "…oppure incolli qui il testo", value: m?.testo || "",
+        oninput: e => { mat[chiave] = e.target.value ? { testo: e.target.value, bytes: e.target.value.length } : null; aggiornaPeso(); } }) : "");
+  }
+  function aggiornaPeso() {
+    const p = peso(), b = box.querySelector(".meter div"), h = $("peso");
+    if (b) { b.style.width = Math.min(100, p / MAX_PAYLOAD * 100) + "%"; b.style.background = p > MAX_PAYLOAD ? "var(--red)" : ""; }
+    if (h) h.textContent = `Peso materiali: ${kb(p)} su ${kb(MAX_PAYLOAD)} disponibili`;
+  }
+
+  async function genera() {
+    err = msg = "";
+    if (!S.nome.trim()) err = "Inserisca il nome del paziente.";
+    else if (!mat.piano) err = "Carichi o incolli il piano di cura.";
+    else if (!mat.visita) err = "Carichi o incolli la trascrizione o gli appunti della prima visita.";
+    else if (peso() > MAX_PAYLOAD) err = `I file sono troppo pesanti (${kb(peso())}). Per i PDF grandi incolli il testo.`;
+    else if (!codice()) err = "Inserisca il codice di accesso in Impostazioni.";
+    if (err) return disegna();
+    busy = "ai"; disegna();
+    try {
+      const materiali = Object.entries(mat).filter(([, m]) => m).map(([tag, m]) => m.file ? { tag, file: m.file } : { tag, testo: m.testo });
+      const r = await fetch("/api/pagina", { method: "POST", headers: { "Content-Type": "application/json", "x-codice": codice() },
+        body: JSON.stringify({ nome: S.nome.trim(), clinico: S.clinico, cortesia: S.cortesia, materiali, note }) });
+      const j = await r.json().catch(() => ({ errore: `Risposta non valida dal server (HTTP ${r.status}).` }));
+      if (!r.ok) throw new Error(j.errore || "Errore " + r.status);
+      const d = j.dati, c = { ...VUOTO };
+      for (const k of Object.keys(VUOTO)) if (d[k] != null) c[k] = d[k];
+      c.fasi = (c.fasi || []).map(f => ({ titolo: f.titolo || "", cosa_facciamo: f.cosa_facciamo || "", perche: f.perche || "", durata: f.durata || "" }));
+      c.benefici = (c.benefici || []).filter(Boolean); c.faq = (c.faq || []).filter(f => f && f.domanda);
+      S.contenuto = c; noteClinico = (d.note_per_il_clinico || []).filter(Boolean);
+      if ((S.importo === "" || S.importo == null) && typeof d.importo_totale === "number" && d.importo_totale > 0) S.importo = d.importo_totale;
+      msg = "Testi generati. Li rilegga e li corregga prima di pubblicare.";
+      salvaLocale();
+      setTimeout(() => $("revisione")?.scrollIntoView({ behavior: "smooth" }), 100);
+    } catch (x) { err = "Generazione non riuscita: " + x.message; }
+    busy = ""; disegna();
+  }
+
+  function pagina() {
+    const imp = S.importo === "" || S.importo == null ? null : Number(String(S.importo).replace(/\./g, "").replace(",", "."));
+    let calc = (S.calcolatore_url || "").trim();
+    if (calc.includes("{importo}")) calc = calc.replaceAll("{importo}", Number.isFinite(imp) ? String(imp) : "");
+    return {
+      v: 1, nome: S.nome.trim(), contenuto: { ...S.contenuto, cortesia: S.cortesia },
+      rx: S.mostra_rx && S.rx ? S.rx : null,
+      rendermed_url: S.rendermed_url.trim() || null,
+      video: S.video.filter(v => v.url.trim()).map(v => ({ titolo: v.titolo.trim() || "Video", url: v.url.trim() })),
+      calcolatore_url: calc || null,
+      importo_totale: S.mostra_importo && Number.isFinite(imp) ? imp : null,
+      contatti: { studio: set.studio, telefono: set.telefono, whatsapp: set.whatsapp, email: set.email, indirizzo: set.indirizzo },
+      scade_il: new Date(Date.now() + S.giorni * 864e5).toISOString()
+    };
+  }
+  const b64u = buf => { const u = new Uint8Array(buf); let t = ""; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  async function cifra(obj) {
+    const key = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(JSON.stringify(obj)));
+    return { key: b64u(key), iv: b64u(iv), ct: b64u(ct) };
+  }
+  async function pubblica() {
+    err = msg = "";
+    if (!S.nome.trim()) err = "Inserisca il nome del paziente.";
+    else if (!S.contenuto) err = "Generi (o scriva) i testi prima di pubblicare.";
+    else if (!S.consenso) err = "Per pubblicare serve la conferma del consenso del paziente.";
+    else if (!codice()) err = "Inserisca il codice di accesso in Impostazioni.";
+    if (err) return disegna();
+    busy = "pub"; disegna();
+    try {
+      const p = pagina(), c = await cifra(p);
+      const r = await fetch("/api/link", { method: "POST", headers: { "Content-Type": "application/json", "x-codice": codice() }, body: JSON.stringify({ iv: c.iv, ct: c.ct, scade: p.scade_il }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.errore || "Errore " + r.status);
+      Object.assign(S, { stato: "pubblicata", link: `${location.origin}/p/${j.id}#${c.key}`, pubblicata_il: new Date().toISOString(), scade_il: j.exp || p.scade_il, studio: set.studio });
+      salvaLocale();
+      msg = "Pubblicata: il link è pronto qui sotto.";
+      setTimeout(() => $("linkbox")?.scrollIntoView({ behavior: "smooth" }), 100);
+    } catch (x) { err = "Pubblicazione non riuscita: " + x.message; }
+    busy = ""; disegna();
+  }
+  function anteprima() {
+    if (!S.contenuto) { err = "Generi (o scriva) i testi prima dell'anteprima."; return disegna(); }
+    if (!scrivi(K_PREV, pagina())) { err = "Anteprima non riuscita: memoria del browser piena."; return disegna(); }
+    window.open("/p/#anteprima", "_blank", "noopener");
+  }
+
+  const campo = (label, k, opt = {}) => [el("label", { class: "l" }, label), el(opt.input ? "input" : "textarea", { class: "in-f", style: opt.h ? `min-height:${opt.h}px` : null, value: S.contenuto[k], oninput: e => { S.contenuto[k] = e.target.value; } })];
+
+  function disegna() {
+    const y = window.scrollY, c = S.contenuto, pubblicata = S.stato === "pubblicata";
+    box.replaceChildren(
+      el("button", { class: "btn sec sm", style: "margin-bottom:14px", onclick: () => elenco() }, "← Tutte le presentazioni"),
+
+      el("div", { class: "card" },
+        el("h2", null, el("span", { class: "n" }, "1"), " Paziente"),
+        el("p", { class: "sub" }, "Solo il nome di battesimo: nessun cognome, data di nascita o altro dato anagrafico."),
+        el("div", { class: "grid3" },
+          el("div", null, el("label", { class: "l" }, "Nome del paziente"), el("input", { class: "in-f", id: "f-nome", maxlength: 40, value: S.nome, placeholder: "es. Marco", oninput: e => { S.nome = e.target.value; $("w-nome").hidden = S.nome.trim().split(/\s+/).length < 2; } })),
+          el("div", null, el("label", { class: "l" }, "Clinico che firma"), el("input", { class: "in-f", value: S.clinico, oninput: e => { S.clinico = e.target.value; } })),
+          el("div", null, el("label", { class: "l" }, "Forma di cortesia"), el("select", { class: "in-f", onchange: e => { S.cortesia = e.target.value; } },
+            el("option", { value: "lei" }, "Lei"), el("option", { value: "tu" }, "Tu")))),
+        el("div", { class: "warn", id: "w-nome", hidden: S.nome.trim().split(/\s+/).length < 2 }, "Ha inserito più parole: si assicuri che sia solo il nome di battesimo (es. «Anna Maria»), senza cognome.")),
+
+      el("div", { class: "card" },
+        el("h2", null, el("span", { class: "n" }, "2"), " Materiali della prima visita"),
+        el("p", { class: "sub" }, "Servono all'AI per scrivere i testi e restano su questo computer: ", el("b", null, "non vengono archiviati"), ". Esporti il preventivo da {{gestionale}} in PDF oppure ne copi il testo; la trascrizione o gli appunti della visita si incollano."),
+        el("div", { class: "grid2" },
+          materiale("piano", "Piano di cura", "PDF o foto del preventivo, oppure testo copiato da {{gestionale}}.", true, ".pdf,image/*,.txt,.md"),
+          materiale("visita", "Trascrizione prima visita", "Trascrizione (Plaud, Fieldy…), appunti del clinico o testo del prompt di prima visita: file .txt o PDF, oppure testo incollato.", true, ".txt,.md,.pdf"),
+          materiale("rx", "Immagine RX", "OPT o endorale in JPG/PNG: viene ridimensionata automaticamente.", false, "image/*", true),
+          materiale("analisi", "Report di analisi RX", "PDF o screenshot del report del software di analisi, oppure testo.", false, ".pdf,image/*,.txt,.md")),
+        !mat.rx && S.rx ? el("p", { class: "hint" }, "RX già salvata per questa presentazione", el("img", { class: "thumb", src: S.rx, alt: "" })) : "",
+        el("label", { class: "l" }, "Indicazioni per il testo (facoltativo)"),
+        el("textarea", { class: "in-f", style: "min-height:60px", value: note, placeholder: "es. Insistere sull'importanza della fase igienica; il paziente teme soprattutto il dolore; non menzionare la fase 3 che valutiamo dopo.", oninput: e => { note = e.target.value; } }),
+        el("div", { class: "meter" }, el("div", null)), el("p", { class: "hint", id: "peso" }),
+        el("div", { class: "row", style: "margin-top:14px" },
+          el("button", { class: "btn dark", id: "b-genera", disabled: !!busy, onclick: genera }, busy === "ai" ? [el("span", { class: "spin" }), " Sto scrivendo i testi… (30-90 secondi)"] : c ? "↻ Rigenera i testi con l'AI" : "✦ Genera i testi con l'AI"),
+          !c ? el("button", { class: "btn sec", onclick: () => { S.contenuto = { ...VUOTO }; disegna(); } }, "Scrivo a mano") : ""),
+        c ? el("p", { class: "hint" }, "Rigenerare sostituisce i testi attuali, comprese le correzioni.") : "",
+        !c && err ? el("div", { class: "err" }, err) : "", !c && msg ? el("div", { class: "ok" }, msg) : ""),
+
+      el("div", { class: "card" },
+        el("h2", null, el("span", { class: "n" }, "3"), " Progetto 3D, video e rata"),
+        el("div", { class: "grid2" },
+          el("div", null, el("label", { class: "l" }, "Link progetto 3D (facoltativo)"), el("input", { class: "in-f", value: S.rendermed_url, placeholder: "https://…", oninput: e => { S.rendermed_url = e.target.value; } })),
+          el("div", null, el("label", { class: "l" }, "Link calcolatore rata"), el("input", { class: "in-f", value: S.calcolatore_url, oninput: e => { S.calcolatore_url = e.target.value; } }))),
+        el("label", { class: "l" }, "Video sulle prestazioni"),
+        S.video.map((v, i) => el("div", { class: "row", style: "margin-bottom:8px" },
+          el("input", { class: "in-f", style: "flex:1;min-width:160px", placeholder: "Titolo (es. Come si inserisce un impianto)", value: v.titolo, oninput: e => { v.titolo = e.target.value; } }),
+          el("input", { class: "in-f", style: "flex:1.4;min-width:200px", placeholder: "Link YouTube, Vimeo o altro", value: v.url, oninput: e => { v.url = e.target.value; } }),
+          el("button", { class: "btn sec sm", onclick: () => { S.video = S.video.length > 1 ? S.video.filter((_, j) => j !== i) : [{ titolo: "", url: "" }]; disegna(); } }, "✕"))),
+        el("button", { class: "btn sec sm", onclick: () => { S.video.push({ titolo: "", url: "" }); disegna(); } }, "＋ Aggiungi video"),
+        el("p", { class: "hint" }, "YouTube e Vimeo si vedono direttamente nella pagina (anche se «non in elenco»); gli altri link si aprono con un pulsante."),
+        el("div", { class: "grid2", style: "margin-top:6px" },
+          el("div", null, el("label", { class: "l" }, "Totale del piano (€)"), el("input", { class: "in-f", id: "f-importo", inputmode: "decimal", value: S.importo, placeholder: "Compilato dall'AI se presente nel preventivo", oninput: e => { S.importo = e.target.value; } })),
+          el("div", { style: "padding-top:22px" }, el("label", { class: "check" }, el("input", { type: "checkbox", checked: S.mostra_importo, onchange: e => { S.mostra_importo = e.target.checked; } }), " Mostra il totale nella pagina del paziente")))),
+
+      c ? el("div", { class: "card", id: "revisione" },
+        el("h2", null, el("span", { class: "n" }, "4"), " Revisione dei testi"),
+        el("p", { class: "sub" }, "Questo è esattamente ciò che leggerà il paziente. Il clinico rilegge e corregge ogni sezione."),
+        noteClinico.length ? el("div", { class: "notes" }, el("h3", null, "⚠ Da verificare prima dell'invio (non visibile al paziente)"), el("ul", null, noteClinico.map(n => el("li", null, n)))) : "",
+        campo("Saluto", "saluto"),
+        campo("Quello che ci siamo detti (prima visita)", "prima_visita", { h: 200 }),
+        campo("Cosa abbiamo visto (esame e RX)", "cosa_abbiamo_visto", { h: 130 }),
+        campo("Il percorso: introduzione", "piano_intro", { h: 70 }),
+        el("label", { class: "l" }, "Fasi del piano"),
+        c.fasi.map((f, i) => el("div", { class: "fase" },
+          el("div", { class: "row", style: "margin-bottom:8px" },
+            el("b", { style: "color:var(--emd)" }, `Fase ${i + 1}`),
+            el("input", { class: "in-f", style: "flex:1", value: f.titolo, placeholder: "Titolo", oninput: e => { f.titolo = e.target.value; } }),
+            el("button", { class: "btn sec sm", title: "Su", onclick: () => { if (i) { [c.fasi[i - 1], c.fasi[i]] = [c.fasi[i], c.fasi[i - 1]]; disegna(); } } }, "↑"),
+            el("button", { class: "btn sec sm", title: "Giù", onclick: () => { if (i < c.fasi.length - 1) { [c.fasi[i + 1], c.fasi[i]] = [c.fasi[i], c.fasi[i + 1]]; disegna(); } } }, "↓"),
+            el("button", { class: "btn danger sm", onclick: () => { c.fasi.splice(i, 1); disegna(); } }, "✕")),
+          el("textarea", { class: "in-f", style: "min-height:70px", value: f.cosa_facciamo, placeholder: "Cosa facciamo", oninput: e => { f.cosa_facciamo = e.target.value; } }),
+          el("div", { class: "grid2", style: "margin-top:8px" },
+            el("textarea", { class: "in-f", style: "min-height:60px", value: f.perche, placeholder: "Perché serve al paziente", oninput: e => { f.perche = e.target.value; } }),
+            el("input", { class: "in-f", value: f.durata, placeholder: "Durata / sedute (facoltativo)", oninput: e => { f.durata = e.target.value; } })))),
+        el("button", { class: "btn sec sm", onclick: () => { c.fasi.push({ titolo: "", cosa_facciamo: "", perche: "", durata: "" }); disegna(); } }, "＋ Aggiungi fase"),
+        el("label", { class: "l" }, "Cosa cambia per il paziente (un beneficio per riga)"),
+        el("textarea", { class: "in-f", value: c.benefici.join("\n"), oninput: e => { c.benefici = e.target.value.split("\n").map(b => b.trim()).filter(Boolean); } }),
+        el("label", { class: "l" }, "Domande frequenti"),
+        c.faq.map((f, i) => el("div", { class: "fase" },
+          el("div", { class: "row", style: "margin-bottom:8px" },
+            el("input", { class: "in-f", style: "flex:1", value: f.domanda, placeholder: "Domanda", oninput: e => { f.domanda = e.target.value; } }),
+            el("button", { class: "btn danger sm", onclick: () => { c.faq.splice(i, 1); disegna(); } }, "✕")),
+          el("textarea", { class: "in-f", style: "min-height:60px", value: f.risposta, placeholder: "Risposta", oninput: e => { f.risposta = e.target.value; } }))),
+        el("button", { class: "btn sec sm", onclick: () => { c.faq.push({ domanda: "", risposta: "" }); disegna(); } }, "＋ Aggiungi domanda"),
+        campo("Prossimi passi", "prossimi_passi"),
+        campo("Firma", "firma", { input: true })) : "",
+
+      c ? el("div", { class: "card" },
+        el("h2", null, el("span", { class: "n" }, "5"), " Pubblica e invia"),
+        el("div", { class: "grid2" },
+          el("div", null, el("label", { class: "l" }, "Il link resta attivo per"),
+            el("select", { class: "in-f", onchange: e => { S.giorni = +e.target.value; } }, GIORNI.map(g => el("option", { value: g, selected: g === S.giorni }, `${g} giorni`)))),
+          el("div", { style: "padding-top:22px" }, el("label", { class: "check" },
+            el("input", { type: "checkbox", checked: S.mostra_rx && !!S.rx, disabled: !S.rx, onchange: e => { S.mostra_rx = e.target.checked; } }), " Mostra la RX nella pagina del paziente"))),
+        el("label", { class: "check", style: "background:var(--field);padding:12px;border-radius:10px" },
+          el("input", { type: "checkbox", id: "f-consenso", checked: S.consenso, onchange: e => { S.consenso = e.target.checked; $("b-pub").disabled = !!busy || !S.consenso; } }),
+          el("span", null, "Il paziente ha acconsentito a ricevere il riepilogo della visita e il piano di cura tramite link personale, e sa che la pagina contiene informazioni sulla sua salute.")),
+        el("div", { class: "sticky row" },
+          el("button", { class: "btn sec", disabled: !!busy, onclick: () => { try { salvaLocale(); msg = "Bozza salvata su questo computer."; err = ""; } catch (x) { err = x.message; } disegna(); } }, "Salva bozza"),
+          el("button", { class: "btn sec", onclick: anteprima }, "👁 Anteprima"),
+          el("button", { class: "btn pri", id: "b-pub", disabled: !!busy || !S.consenso, onclick: pubblica }, busy === "pub" ? [el("span", { class: "spin" }), " Pubblicazione…"] : pubblicata ? "Aggiorna e crea un nuovo link" : "Pubblica e crea il link")),
+        err ? el("div", { class: "err" }, err) : "", msg ? el("div", { class: "ok" }, msg) : "",
+        pubblicata ? el("div", { id: "linkbox", style: "margin-top:16px" },
+          el("label", { class: "l" }, "Link personale del paziente"),
+          el("div", { class: "linkbox" }, S.link),
+          el("div", { class: "row", style: "margin-top:10px" },
+            el("button", { class: "btn pri sm", onclick: async () => { await copia(S.link); msg = "Link copiato."; disegna(); } }, "Copia link"),
+            el("button", { class: "btn sec sm", onclick: async () => { await copia(messaggio(S)); msg = "Messaggio copiato: lo incolli su WhatsApp o SMS."; disegna(); } }, "Copia messaggio completo"),
+            el("a", { class: "btn sec sm", href: "https://wa.me/?text=" + encodeURIComponent(messaggio(S)), target: "_blank", rel: "noopener" }, "Invia con WhatsApp")),
+          el("p", { class: "hint" }, `Scade il ${fmtData(S.scade_il)}. Se corregge i testi e ripubblica, si crea un nuovo link: invii quello nuovo (il precedente scade da solo).`)) : "") : ""
+    );
+    aggiornaPeso();
+    box.querySelector("select").value = S.cortesia;
+    window.scrollTo(0, y);
+  }
+  disegna();
+}
+
+// ── impostazioni ──
+function apriImpostazioni() {
+  const s = impostazioni();
+  $("s-giorni").replaceChildren(...GIORNI.map(g => el("option", { value: g }, `${g} giorni`)));
+  for (const k of ["studio", "clinico", "telefono", "whatsapp", "email", "indirizzo", "giorni", "cortesia"]) $("s-" + k).value = s[k] ?? "";
+  $("s-calc").value = s.calcolatore_url; $("s-codice").value = codice();
+  $("m-imp").hidden = false;
+}
+$("b-imp").addEventListener("click", apriImpostazioni);
+$("s-annulla").addEventListener("click", () => { $("m-imp").hidden = true; });
+$("m-imp").addEventListener("click", e => { if (e.target.id === "m-imp") $("m-imp").hidden = true; });
+$("s-salva").addEventListener("click", () => {
+  const s = {};
+  for (const k of ["studio", "clinico", "telefono", "whatsapp", "email", "indirizzo", "cortesia"]) s[k] = $("s-" + k).value.trim();
+  s.giorni = +$("s-giorni").value; s.calcolatore_url = $("s-calc").value.trim();
+  scrivi(K_SET, s);
+  try { localStorage.setItem(K_COD, $("s-codice").value); } catch (e) {}
+  $("m-imp").hidden = true; elenco("Impostazioni salvate.");
+});
+elenco();
+</script>
+</body>
+</html>

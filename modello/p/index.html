@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Il Suo piano di cura · {{calc.nome_esteso}}</title>
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1d1b; --ink-soft:#4a4d55; --ink-dim:#73767f;
+  --paper:#f6f8fa; --card:#ffffff; --line:#e1e6ec;
+  --teal:{{colori.primario}}; --teal-dark:{{colori.primario_scuro}}; --teal-soft:{{colori.tinta}};
+  --sand:{{colori.tinta}}; --gold:{{colori.primario_scuro}};
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;padding-bottom:96px}
+a{color:var(--teal)}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:clamp(34px,8vw,46px)}
+h2{font-size:clamp(26px,6vw,32px);margin-bottom:14px}
+p+p{margin-top:14px}
+
+/* header */
+.top{background:var(--teal-dark);color:#fff;padding:22px 0 64px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-80px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%)}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.brand .dot{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}.brand .dot img{width:26px;height:26px;object-fit:contain;display:block}
+.hero{margin-top:42px}
+.hero .kicker{font-size:14px;color:rgba(255,255,255,.78);letter-spacing:.04em;margin-bottom:10px}
+.hero h1{color:#fff}
+.hero p{margin-top:16px;color:rgba(255,255,255,.88);font-size:18px;max-width:560px}
+
+/* nav chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 20px 6px;margin:-30px auto 0;max-width:680px;position:relative;z-index:2;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+
+section.wrap{padding:44px 20px 4px}
+.num{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.num::before{content:"";width:22px;height:1px;background:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(29,29,27,.05)}
+.quote{border-left:3px solid var(--teal);padding:4px 0 4px 18px;color:var(--ink-soft);font-style:italic}
+
+/* RX */
+.rx{margin-top:18px;border-radius:14px;overflow:hidden;background:#0d1322;cursor:zoom-in;position:relative}
+.rx img{width:100%;display:block}
+.rx span{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 10px;border-radius:999px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;touch-action:pinch-zoom}
+.lightbox button{position:absolute;top:14px;right:14px;background:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:20px}
+
+/* timeline */
+.steps{list-style:none;position:relative;margin-top:22px}
+.steps::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--teal),var(--teal-soft))}
+.step{position:relative;padding-left:54px;margin-bottom:18px}
+.step .bullet{position:absolute;left:0;top:2px;width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:0 0 0 5px var(--paper)}
+.step h3{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.step .why{margin-top:10px;background:var(--teal-soft);border-radius:12px;padding:12px 14px;font-size:16px}
+.step .why b{color:var(--teal-dark)}
+.step .time{display:inline-block;margin-top:10px;font-size:14px;color:var(--ink-dim)}
+.benefits{list-style:none;margin-top:18px;display:grid;gap:10px}
+.benefits li{background:var(--sand);border-radius:12px;padding:12px 14px 12px 42px;position:relative}
+.benefits li::before{content:"✓";position:absolute;left:15px;top:11px;color:var(--teal);font-weight:700}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px 20px;border-radius:14px;font-size:17px;font-weight:600;text-decoration:none;border:0;cursor:pointer;text-align:center}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.dark{background:var(--teal-dark);color:#fff}
+.btn.ghost{background:var(--card);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn+.btn{margin-top:10px}
+.feature{background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:#fff;border-radius:var(--radius);padding:26px}
+.feature h2{color:#fff}
+.feature p{color:rgba(255,255,255,.88);margin-bottom:18px}
+.feature .btn{background:#fff;color:var(--teal-dark)}
+
+/* video */
+.videos{display:grid;gap:16px;margin-top:6px}
+.video{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.video .frame{position:relative;padding-top:56.25%;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .cap{padding:14px 16px;font-weight:600}
+.video a.cap{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink)}
+
+/* price */
+.price{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:40px;color:var(--teal-dark);line-height:1.1}
+.price small{display:block;font-family:'Inter',sans-serif;font-size:14px;color:var(--ink-dim);margin-top:4px}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{list-style:none;cursor:pointer;padding:16px 46px 16px 18px;font-weight:600;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:18px;top:12px;font-size:22px;color:var(--teal);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details div{padding:0 18px 16px;color:var(--ink-soft)}
+
+.sign{margin-top:22px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:22px;color:var(--teal-dark)}
+.foot{margin:46px auto 0;padding:24px 20px;max-width:680px;font-size:13px;color:var(--ink-dim);border-top:1px solid var(--line)}
+
+/* barra contatti */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(246,248,250,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.bar .btn{padding:14px 10px;font-size:15px;margin:0}
+.bar .btn+.btn{margin:0}
+
+.banner{background:#fff4d6;color:#6b4e12;text-align:center;font-size:14px;padding:8px 12px;font-weight:600}
+.state{min-height:80vh;display:grid;place-items:center;text-align:center;padding:30px}
+.state h1{font-size:30px;margin-bottom:10px}
+.spinner{width:38px;height:38px;border:3px solid var(--teal-soft);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media print{.bar,.chips{display:none}body{padding:0}}
+
+/* aggiunte per l'esempio */
+button.btn{font-family:inherit}
+.video{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;padding:0}
+.video .cap{display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+.didascalia{font-size:14px;color:var(--ink-dim);margin-top:10px}
+.alt{margin-top:12px;color:var(--ink-soft)}
+.piccolo{font-size:13px;color:var(--ink-dim);margin-top:14px}
+.nota{position:fixed;inset:0;background:rgba(29,29,27,.55);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px}
+.nota.on{display:flex}
+.nota-box{background:var(--card);border-radius:var(--radius);padding:24px;max-width:520px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.nota-box p{margin-bottom:18px}
+@media(min-width:700px){.nota{align-items:center}}
+</style>
+</head>
+<body>
+<div id="app"><div class="state"><div><div class="spinner"></div><p>Sto preparando la Sua pagina…</p></div></div></div>
+<script>
+// Pagina personale del paziente, nello schema della presentazione del piano di cura della Sabiu Clinical Suite.
+// I contenuti arrivano cifrati da /api/link: la chiave è nella parte del link dopo "#", che non arriva al server.
+const STUDIO = {{calc.nome_esteso|js}};
+const app = document.getElementById("app");
+const ANTEPRIMA = location.hash === "#anteprima";
+const ub = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+
+// ── helpers di rendering sicuro (nessun innerHTML con dati) ──
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "onclick") n.addEventListener("click", v);
+    else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()){
+    if (k == null || k === false || k === "") continue;
+    n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+  return n;
+}
+function paragraphs(text){
+  return String(text||"").split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean).map(t=>el("p",null,t));
+}
+function safeUrl(u){
+  try{ const x = new URL(u); return (x.protocol==="https:"||x.protocol==="http:") ? x.href : null; }catch(e){ return null; }
+}
+function embedUrl(u){
+  try{
+    const x = new URL(u);
+    const h = x.hostname.replace(/^www\.|^m\./,"");
+    let id = null;
+    if (h==="youtu.be") id = x.pathname.slice(1);
+    else if (h.endsWith("youtube.com")){
+      if (x.pathname.startsWith("/watch")) id = x.searchParams.get("v");
+      else { const m = x.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/); if (m) id = m[2]; }
+    }
+    if (id && /^[\w-]{6,}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
+    if (h==="vimeo.com"){ const m = x.pathname.match(/\/(\d+)/); if (m) return `https://player.vimeo.com/video/${m[1]}?dnt=1`; }
+    if (h==="player.vimeo.com") return x.href;
+  }catch(e){}
+  return null;
+}
+const eur = n => { // separatore delle migliaia anche sotto 10.000 (Intl it-IT lo omette)
+  const dec = Math.round(n*100) % 100 !== 0;
+  const [i, d] = Math.abs(n).toFixed(dec ? 2 : 0).split(".");
+  return (n < 0 ? "-" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (d ? "," + d : "") + " €";
+};
+
+// testi dell'interfaccia secondo la forma di cortesia
+const TXT = {
+  tu: {
+    title:"Il tuo piano di cura", kicker:"La tua pagina personale", ciao:n=>`Ciao ${n},`,
+    s1:"Quello che ci siamo detti", s2:"Cosa abbiamo visto", s3:"Il tuo percorso", s4:"Video sui trattamenti",
+    s5:"Investimento e rata", s6:"Domande frequenti", s7:"I prossimi passi",
+    why:"Perché ti serve:", benefits:"Cosa cambia per te",
+    r3d:"Il tuo progetto in 3D", r3dText:"Abbiamo preparato la simulazione del risultato: puoi ruotarla e guardarla da ogni lato. Tocca i numeri associati ai denti per vedere il trattamento che ti proponiamo su ciascuno.", r3dBtn:"Guarda il tuo progetto 3D",
+    vidText:"Brevi video per capire come si svolgono i trattamenti del tuo percorso.",
+    priceLbl:"Totale del piano di cura", priceSub:"come da preventivo consegnato in studio",
+    rataText:"Puoi suddividere l'importo in comode rate: scopri subito quanto pagheresti al mese.", rataBtn:"Calcola la tua rata",
+    call:"Chiama", wa:"Scrivici", waMsg:n=>`Buongiorno, sono ${n}. Ho visto il mio piano di cura e vorrei`,
+    zoom:"Tocca per ingrandire", foot:d=>`Questa pagina è riservata a te${d?`, resta attiva fino al ${d}`:""}. Per favore non inoltrarla: contiene informazioni sulla tua salute.`,
+    preview:"Anteprima dello studio: il paziente non vede questa barra"
+  },
+  lei: {
+    title:"Il Suo piano di cura", kicker:"La Sua pagina personale", ciao:n=>`Gentile ${n},`,
+    s1:"Quello che ci siamo detti", s2:"Cosa abbiamo visto", s3:"Il Suo percorso", s4:"Video sui trattamenti",
+    s5:"Investimento e rata", s6:"Domande frequenti", s7:"I prossimi passi",
+    why:"Perché Le serve:", benefits:"Cosa cambia per Lei",
+    r3d:"Il Suo progetto in 3D", r3dText:"Abbiamo preparato la simulazione del risultato: può ruotarla e guardarla da ogni lato. Tocchi i numeri associati ai denti per vedere il trattamento che Le proponiamo su ciascuno.", r3dBtn:"Guardi il Suo progetto 3D",
+    vidText:"Brevi video per capire come si svolgono i trattamenti del Suo percorso.",
+    priceLbl:"Totale del piano di cura", priceSub:"come da preventivo consegnato in studio",
+    rataText:"Può suddividere l'importo in comode rate: scopra subito quanto pagherebbe al mese.", rataBtn:"Calcoli la Sua rata",
+    call:"Chiami", wa:"Ci scriva", waMsg:n=>`Buongiorno, sono ${n}. Ho visto il mio piano di cura e vorrei`,
+    zoom:"Tocchi per ingrandire", foot:d=>`Questa pagina è riservata a Lei${d?`, resta attiva fino al ${d}`:""}. La preghiamo di non inoltrarla: contiene informazioni sulla Sua salute.`,
+    preview:"Anteprima dello studio: il paziente non vede questa barra"
+  }
+};
+
+
+function showState(title, text){
+  app.replaceChildren(el("div",{class:"state"}, el("div",null, el("h1",null,title), el("p",{style:"color:var(--ink-soft)"},text))));
+}
+
+async function load(){
+  if (ANTEPRIMA){
+    let d = null;
+    try{ d = JSON.parse(localStorage.getItem("{{studio.slug}}_pp_anteprima") || "null"); }catch(e){}
+    if (!d) return showState("Anteprima non disponibile","Apra l'anteprima dalla pagina della segreteria, su questo computer.");
+    return render(d);
+  }
+  const id = (location.pathname.match(/\/p\/([A-Za-z0-9_-]{12})/) || [])[1], key = location.hash.slice(1);
+  if (!id || !key) return showState("Link incompleto","Apra il link completo che Le abbiamo inviato.");
+  let r;
+  try{ r = await fetch("/api/link?id=" + id); }catch(e){ return showState("Connessione assente","Controlli la connessione e riapra il link."); }
+  if (r.status === 410) return showState("Questo link non è più attivo","Per sicurezza le pagine personali hanno una scadenza. Ci contatti: Le invieremo volentieri un nuovo link.");
+  if (!r.ok) return showState("Link non trovato","Controlli di aver aperto il link completo che Le abbiamo inviato.");
+  try{
+    const d = await r.json();
+    const k = await crypto.subtle.importKey("raw", ub(key), "AES-GCM", false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(d.iv) }, k, ub(d.ct));
+    render(JSON.parse(new TextDecoder().decode(pt)));
+  }catch(e){ showState("Link non leggibile","Il link sembra incompleto: lo apra di nuovo dal messaggio che Le abbiamo inviato."); }
+}
+
+function render(d){
+  const c = d.contenuto || {};
+  const t = TXT[c.cortesia === "tu" ? "tu" : "lei"];
+  const nome = d.nome || "";
+  const contatti = d.contatti || {};
+  document.title = `${t.title} · ${contatti.studio || STUDIO}`;
+
+  const nav = [];
+  const sections = [];
+  const add = (id, label, node) => { nav.push(el("a",{class:"chip",href:"#"+id},label)); sections.push(node); };
+  let n = 0;
+  const head = (label) => el("div",{class:"num"}, String(++n).padStart(2,"0") + " · " + label);
+
+  // 1. prima visita
+  if (c.prima_visita){
+    add("visita", t.s1, el("section",{id:"visita",class:"wrap fade"}, head(t.s1), el("h2",null,t.s1), el("div",{class:"card"}, paragraphs(c.prima_visita))));
+  }
+
+  // 2. cosa abbiamo visto + RX
+  const rxOk = typeof d.rx === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d.rx);
+  if (c.cosa_abbiamo_visto || rxOk){
+    const box = el("div",{class:"card"}, paragraphs(c.cosa_abbiamo_visto));
+    if (rxOk){
+      const img = el("img",{alt:"Radiografia",src:d.rx});
+      const lb = el("div",{class:"lightbox",onclick:()=>lb.classList.remove("on")}, el("button",{"aria-label":"Chiudi"},"×"), el("img",{alt:"Radiografia ingrandita"}));
+      const fig = el("div",{class:"rx",onclick:()=>{ lb.querySelector("img").src = img.src; lb.classList.add("on"); }}, img, el("span",null,t.zoom));
+      box.append(fig); document.body.append(lb);
+    }
+    add("visto", t.s2, el("section",{id:"visto",class:"wrap fade"}, head(t.s2), el("h2",null,t.s2), box));
+  }
+
+  // 3. piano
+  const fasi = Array.isArray(c.fasi) ? c.fasi.filter(f=>f && (f.titolo||f.cosa_facciamo)) : [];
+  if (c.piano_intro || fasi.length){
+    const list = el("ol",{class:"steps"}, fasi.map((f,i)=>el("li",{class:"step"},
+      el("div",{class:"bullet"}, i+1),
+      el("div",{class:"card",style:"padding:18px"},
+        el("h3",null,f.titolo||""),
+        paragraphs(f.cosa_facciamo),
+        f.perche ? el("div",{class:"why"}, el("b",null,t.why+" "), f.perche) : null,
+        f.durata ? el("span",{class:"time"},"⏱ "+f.durata) : null
+      )
+    )));
+    const ben = Array.isArray(c.benefici) && c.benefici.filter(Boolean).length
+      ? [el("h3",{style:"margin-top:26px;font-size:19px"},t.benefits), el("ul",{class:"benefits"}, c.benefici.filter(Boolean).map(b=>el("li",null,b)))] : [];
+    add("percorso", t.s3, el("section",{id:"percorso",class:"wrap fade"}, head(t.s3), el("h2",null,t.s3), paragraphs(c.piano_intro), list, ben));
+  }
+
+  // progetto 3D
+  const r3d = safeUrl(d.rendermed_url);
+  if (r3d){
+    add("progetto3d", "3D", el("section",{id:"progetto3d",class:"wrap fade"},
+      el("div",{class:"feature"}, el("h2",null,t.r3d), el("p",null,t.r3dText),
+        el("a",{class:"btn",href:r3d,target:"_blank",rel:"noopener noreferrer"},"◎  "+t.r3dBtn))));
+  }
+
+  // 4. video
+  const vids = (Array.isArray(d.video)?d.video:[]).map(v=>({titolo:v.titolo||"Video", url:safeUrl(v.url)})).filter(v=>v.url);
+  if (vids.length){
+    add("video", "Video", el("section",{id:"video",class:"wrap fade"}, head(t.s4), el("h2",null,t.s4),
+      el("p",{style:"margin-bottom:16px;color:var(--ink-soft)"},t.vidText),
+      el("div",{class:"videos"}, vids.map(v=>{
+        const e = embedUrl(v.url);
+        return e
+          ? el("div",{class:"video"}, el("div",{class:"frame"}, el("iframe",{src:e,title:v.titolo,loading:"lazy",allow:"encrypted-media; picture-in-picture; fullscreen",allowfullscreen:"",referrerpolicy:"strict-origin-when-cross-origin"})), el("div",{class:"cap"},v.titolo))
+          : el("div",{class:"video"}, el("a",{class:"cap",href:v.url,target:"_blank",rel:"noopener noreferrer"}, el("span",null,"▶  "+v.titolo), el("span",{style:"color:var(--teal)"},"→")));
+      }))));
+  }
+
+  // 5. investimento e rata
+  const imp = d.importo_totale != null ? Number(d.importo_totale) : null;
+  let calc = d.calcolatore_url ? String(d.calcolatore_url) : "";
+  if (calc.includes("{importo}")) calc = calc.replaceAll("{importo}", imp != null ? String(imp) : "");
+  calc = safeUrl(calc);
+  if (imp != null || calc){
+    add("rata", "Rata", el("section",{id:"rata",class:"wrap fade"}, head(t.s5), el("h2",null,t.s5),
+      el("div",{class:"card"},
+        imp != null ? el("div",{class:"price"}, eur(imp), el("small",null,t.priceLbl+" · "+t.priceSub)) : null,
+        calc ? el("p",{style:"margin:16px 0 18px;color:var(--ink-soft)"},t.rataText) : null,
+        calc ? el("a",{class:"btn primary",href:calc,target:"_blank",rel:"noopener noreferrer"},"€  "+t.rataBtn) : null)));
+  }
+
+  // 6. FAQ
+  const faq = Array.isArray(c.faq) ? c.faq.filter(f=>f && f.domanda) : [];
+  if (faq.length){
+    add("faq", "Domande", el("section",{id:"faq",class:"wrap fade"}, head(t.s6), el("h2",null,t.s6),
+      faq.map(f=>el("details",null, el("summary",null,f.domanda), el("div",null, paragraphs(f.risposta))))));
+  }
+
+  // 7. prossimi passi + firma
+  if (c.prossimi_passi || c.firma){
+    add("passi", t.s7, el("section",{id:"passi",class:"wrap fade"}, head(t.s7), el("h2",null,t.s7),
+      el("div",{class:"card"}, paragraphs(c.prossimi_passi), c.firma ? el("div",{class:"sign"},c.firma) : null)));
+  }
+
+  // header
+  const header = el("header",{class:"top"}, el("div",{class:"wrap"},
+    el("div",{class:"brand"}, el("div",{class:"dot"},el("img",{src:"/logo.png",alt:""})), contatti.studio || STUDIO),
+    el("div",{class:"hero fade"}, el("div",{class:"kicker"},t.kicker), el("h1",null,t.ciao(nome)), paragraphs(c.saluto))));
+
+  // scadenza
+  const scad = d.scade_il ? new Date(d.scade_il).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}) : null;
+  const foot = el("footer",{class:"foot"},
+    el("p",null,t.foot(scad)),
+    contatti.indirizzo ? el("p",null,(contatti.studio||STUDIO)+" · "+contatti.indirizzo) : null,
+    contatti.email ? el("p",null, el("a",{href:"mailto:"+contatti.email},contatti.email)) : null);
+
+  // barra contatti
+  const barBtns = [];
+  const tel = (contatti.telefono||"").replace(/[^\d+]/g,"");
+  if (tel) barBtns.push(el("a",{class:"btn ghost",href:"tel:"+tel},"☎  "+t.call));
+  let wa = (contatti.whatsapp||"").replace(/\D/g,"");
+  if (wa){ if (wa.length<=10) wa = "39"+wa; barBtns.push(el("a",{class:"btn primary",href:`https://wa.me/${wa}?text=${encodeURIComponent(t.waMsg(nome))}`,target:"_blank",rel:"noopener noreferrer"},"✆  "+t.wa)); }
+  const bar = barBtns.length ? el("div",{class:"bar"}, el("div",{class:"in"}, barBtns)) : null;
+  if (!bar) document.body.style.paddingBottom = "0";
+
+  app.replaceChildren(
+    ANTEPRIMA ? el("div",{class:"banner"},"Anteprima · "+t.preview) : "",
+    header,
+    nav.length > 1 ? el("nav",{class:"chips"}, nav) : "",
+    ...sections, foot, bar || ""
+  );
+}
+
+
+load();
+</script>
+</body>
+</html>
